@@ -66,7 +66,10 @@ const UserSchema = new mongoose.Schema({
         experience: {
             type: String,
             required: function() { return this.role === 'driver'; }
-        }
+        },
+        // Set by the admin who approves the driver, from the vehicle and the operating card
+        seats: { type: Number, min: 1, max: 29 },
+        lines: { type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Line' }], default: undefined }
     },
     createdAt: {
         type: Date,

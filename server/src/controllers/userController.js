@@ -1,5 +1,11 @@
+import Line from '../models/Line.js';
+import Trip from '../models/Trip.js';
 import User from '../models/User.js';
 import { compare } from 'bcryptjs';
+import { fail } from '../utils.js';
+
+const removeFromQueue = (driverId) =>
+  Trip.updateMany({ driver: driverId, status: 'queued' }, { status: 'cancelled' });
 
 // @desc    Get all users (admin only)
 // @route   GET /api/users/
@@ -85,30 +91,52 @@ const deleteUser = async (req, res, next) => {
       return res.status(403).json({ success: false, data: null, message: 'Only a superadmin can delete admin accounts' });
     }
     await user.deleteOne();
+    if (user.role === 'driver') await removeFromQueue(user._id);
     res.json({ success: true, data: null, message: 'User deleted successfully' });
   } catch (error) {
     next(error);
   }
 };
 
-// @desc    Approve or reject a driver
+// @desc    Get all drivers with their vehicle and lines
+// @route   GET /api/users/drivers
+// @access  Admin/SuperAdmin
+const getDrivers = async (req, res, next) => {
+  try {
+    const drivers = await User.find({ role: 'driver' }).select('-password').sort({ createdAt: 1 });
+    res.json({ success: true, data: drivers, message: 'Drivers fetched successfully' });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Approve a driver for a number of seats and up to 3 lines, or reject them
 // @route   PUT /api/users/:id/approval
 // @access  Admin/SuperAdmin
 const setDriverApproval = async (req, res, next) => {
   try {
-    const { status } = req.body || {};
-    if (!['approved', 'rejected'].includes(status)) {
-      return res.status(400).json({ success: false, data: null, message: 'Status must be approved or rejected' });
+    const { status, seats } = req.body;
+    const driver = await User.findOne({ _id: req.params.id, role: 'driver' }).populate('driverDetails.lines');
+    if (!driver) return fail(res, 404, 'Driver not found');
+
+    // Station admins only decide on drivers and lines that serve their own station
+    const isForeign = (line) => req.user.role === 'admin' && !line.serves(req.user.station);
+    if (driver.approvalStatus === 'approved' && driver.driverDetails.lines?.some(isForeign)) {
+      return fail(res, 403, 'This driver also serves other stations, only a superadmin can change them');
     }
-    const driver = await User.findOneAndUpdate(
-      { _id: req.params.id, role: 'driver' },
-      { approvalStatus: status },
-      { returnDocument: 'after' }
-    ).select('-password');
-    if (!driver) {
-      return res.status(404).json({ success: false, data: null, message: 'Driver not found' });
+
+    let changes = { approvalStatus: 'rejected' };
+    if (status === 'approved') {
+      const lineIds = [...new Set(req.body.lines)];
+      const lines = await Line.find({ _id: { $in: lineIds } });
+      if (lines.length !== lineIds.length) return fail(res, 400, 'Unknown line');
+      if (lines.some(isForeign)) return fail(res, 403, 'You can only assign lines of your own station');
+      changes = { approvalStatus: 'approved', 'driverDetails.seats': seats, 'driverDetails.lines': lineIds };
     }
-    res.json({ success: true, data: driver, message: `Driver ${status}` });
+
+    const updated = await User.findByIdAndUpdate(driver._id, changes, { returnDocument: 'after' }).select('-password');
+    if (status === 'rejected') await removeFromQueue(driver._id);
+    res.json({ success: true, data: updated, message: `Driver ${status}` });
   } catch (error) {
     next(error);
   }
@@ -120,5 +148,6 @@ export {
   updateProfile,
   changePassword,
   deleteUser,
+  getDrivers,
   setDriverApproval
 };

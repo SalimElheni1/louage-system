@@ -28,8 +28,6 @@ function Header() {
 
     const changeLanguage = (lng) => {
         i18n.changeLanguage(lng);
-        document.documentElement.lang = lng;
-        document.documentElement.dir = i18n.dir(lng);
     };
 
     const languageNames = {
@@ -147,10 +145,24 @@ function Header() {
                                             {t('profile')}
                                         </Link>
                                     </li>
+                                    {user?.role === 'passenger' && (
+                                        <li>
+                                            <Link className="dropdown-item" to="/my-bookings">
+                                                {t('my_bookings')}
+                                            </Link>
+                                        </li>
+                                    )}
                                     {user?.role === 'driver' && (
                                         <li>
                                             <Link className="dropdown-item" to="/my-trips">
-                                                {t('my_declared_trips')}
+                                                {t('my_trips')}
+                                            </Link>
+                                        </li>
+                                    )}
+                                    {['admin', 'superadmin'].includes(user?.role) && (
+                                        <li>
+                                            <Link className="dropdown-item" to="/station">
+                                                {t('station_dashboard')}
                                             </Link>
                                         </li>
                                     )}

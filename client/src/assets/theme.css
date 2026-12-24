@@ -21,6 +21,8 @@ body {
 }
 
 .btn-primary {
+    --bs-btn-disabled-bg: var(--primary-color);
+    --bs-btn-disabled-border-color: var(--primary-color);
     background-color: var(--primary-color);
     border-color: var(--primary-color);
 }

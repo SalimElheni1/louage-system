@@ -4,31 +4,42 @@
 
 ### Passenger
 
--   [ ] Search available trips
--   [ ] Reserve seats (online/offline)
+-   [x] Search available trips
+-   [ ] Reserve seats (online: done, offline: to do)
 -   [ ] Request home pickup (10km radius)
--   [ ] Receive digital ticket
+-   [x] Receive digital ticket
 
 ### Driver
 
--   [ ] Register vehicle (admin approval required)
--   [ ] Declare trip schedules
--   [ ] Manage seat availability
+-   [x] Register vehicle (admin approval required)
+-   [x] Join the queue of a line (replaces fixed trip schedules, see below)
+-   [x] Manage seat availability
 -   [ ] Accept home pickup requests
 
 ### Station Admin
 
--   [ ] Approve/reject drivers
--   [ ] Override bookings
+-   [x] Approve/reject drivers
+-   [x] Override bookings (add or cancel any booking at their station)
 -   [ ] Mark station offline
 -   [ ] Resolve booking conflicts
+
+---
+
+## How the queue works
+
+-   A **line** links two stations in both directions, with one official fare per seat.
+-   An admin approves each driver for a number of passenger seats and up to 3 lines.
+-   A louage joins the queue of a line and has **no fixed departure time**: it leaves when it is full, or earlier if whoever manages the queue decides so.
+-   The station admin manages the queue. Where a station has no admin, drivers manage their own louage.
+-   Passengers get the first louage in the queue with enough seats for their whole group. Groups are never split.
+-   Seats go to whoever books first, online or at the station. The priority order listed under Technical Scope is not implemented.
 
 ---
 
 ## User Stories (Examples)
 
 -   **Passenger**: "As a passenger, I want to search for available trips and reserve a seat so I can travel easily."
--   **Driver**: "As a driver, I want to declare my trip schedule and manage seat availability."
+-   **Driver**: "As a driver, I want to join the queue of my line and manage seat availability."
 -   **Station Admin**: "As an admin, I want to approve drivers and resolve booking conflicts."
 
 ---
@@ -36,7 +47,7 @@
 ## Acceptance Criteria (Sample)
 
 -   Passengers can only see trips with available seats in real time.
--   Drivers cannot declare overlapping trips.
+-   A driver can only be in one queue at a time.
 -   Admins can override any booking.
 
 ---

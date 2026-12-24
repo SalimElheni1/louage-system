@@ -1,142 +1,134 @@
-import React, { useEffect } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getMyTrips, deleteTrip } from '../features/trips/tripsSlice';
-import toast from '../toast';
+import Spinner from '../components/Spinner';
+import QueuedTripCard from '../components/trips/QueuedTripCard';
+import useApiData from '../hooks/useApiData';
+import api, { runAction } from '../services/api';
+
+const REFRESH_MS = 10000;
 
 function MyTrips() {
-    const { t } = useTranslation();
-    const dispatch = useDispatch();
+  const { t, i18n } = useTranslation();
+  const profile = useApiData('/auth/profile');
+  const lines = useApiData('/lines');
+  const trips = useApiData('/trips/my-trips', REFRESH_MS);
+  const [direction, setDirection] = useState('');
 
-    const { trips, loading, error } = useSelector((state) => state.trips);
+  if (profile.loading || lines.loading || trips.loading) return <Spinner />;
+  const error = profile.error || lines.error || trips.error;
+  if (!profile.data || !lines.data || !trips.data) {
+    return <div className="alert alert-danger">{error}</div>;
+  }
 
-    useEffect(() => {
-        // Fetch the driver's trips when the component mounts
-        dispatch(getMyTrips());
-    }, [dispatch]);
-
-    const handleDelete = (tripId) => {
-        if (window.confirm(t('confirm_delete_trip'))) {
-            dispatch(deleteTrip(tripId))
-                .unwrap()
-                .then(() => {
-                    toast.success(t('trip_deleted_successfully'));
-                })
-                .catch((err) => {
-                    toast.error(err || t('trip_delete_failed'));
-                });
-        }
-    };
-
-    const formatDate = (dateString) => {
-        const options = {
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit'
-        };
-        return new Date(dateString).toLocaleDateString(undefined, options);
-    };
-
-    const getStatusBadgeClass = (status) => {
-        switch (status) {
-            case 'active':
-                return 'bg-success';
-            case 'completed':
-                return 'bg-secondary';
-            case 'cancelled':
-                return 'bg-danger';
-            default:
-                return 'bg-dark';
-        }
-    };
-
-    if (loading) {
-        return (
-            <div
-                className="d-flex justify-content-center align-items-center"
-                style={{ minHeight: '50vh' }}
-            >
-                <div className="spinner-border text-primary" role="status">
-                    <span className="visually-hidden">{t('loading')}...</span>
-                </div>
-            </div>
-        );
-    }
-
-    if (error) {
-        return <div className="alert alert-danger text-center">{error}</div>;
-    }
-
+  const { approvalStatus, driverDetails } = profile.data;
+  if (approvalStatus !== 'approved') {
     return (
-        <div className="container mt-5">
-            <div className="d-flex justify-content-between align-items-center mb-4">
-                <h2 className="text-primary">{t('my_declared_trips')}</h2>
-                <Link to="/declare-trip" className="btn btn-primary">
-                    <i className="fas fa-plus me-2"></i> {t('declare_new_trip')}
-                </Link>
-            </div>
-
-            {trips.length === 0 ? (
-                <div className="text-center p-5 border rounded bg-body-tertiary">
-                    <p className="lead">{t('no_trips_declared')}</p>
-                    <p>{t('no_trips_declared_desc')}</p>
-                    <Link to="/declare-trip" className="btn btn-success mt-3">
-                        {t('declare_first_trip')}
-                    </Link>
-                </div>
-            ) : (
-                <div className="row">
-                    {trips.map((trip) => (
-                        <div key={trip._id} className="col-md-6 col-lg-4 mb-4">
-                            <div className="card h-100 shadow-sm trip-card">
-                                <div className="card-header d-flex justify-content-between align-items-center">
-                                    <h5 className="mb-0 card-title">
-                                        {trip.departureStation} &rarr; {trip.arrivalStation}
-                                    </h5>
-                                    <span className={`badge ${getStatusBadgeClass(trip.status)}`}>
-                                        {t(trip.status)}
-                                    </span>
-                                </div>
-                                <div className="card-body">
-                                    <p className="card-text">
-                                        <i className="fas fa-calendar-alt me-2 text-muted"></i>
-                                        <strong>{t('departure')}:</strong>{' '}
-                                        {formatDate(trip.departureTime)}
-                                    </p>
-                                    <p className="card-text">
-                                        <i className="fas fa-chair me-2 text-muted"></i>
-                                        <strong>{t('seats')}:</strong> {trip.availableSeats}
-                                    </p>
-                                    <p className="card-text">
-                                        <i className="fas fa-tag me-2 text-muted"></i>
-                                        <strong>{t('price')}:</strong> {trip.price} {t('tnd')}
-                                    </p>
-                                </div>
-                                <div className="card-footer bg-transparent d-flex justify-content-end border-top-0 pt-0">
-                                    <button
-                                        className="btn btn-outline-secondary btn-sm me-2"
-                                        disabled
-                                    >
-                                        <i className="fas fa-edit me-1"></i> {t('edit')}
-                                    </button>
-                                    <button
-                                        className="btn btn-outline-danger btn-sm"
-                                        onClick={() => handleDelete(trip._id)}
-                                        disabled={loading}
-                                    >
-                                        <i className="fas fa-trash me-1"></i> {t('delete')}
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    ))}
-                </div>
-            )}
-        </div>
+      <div
+        className={`alert alert-${approvalStatus === 'rejected' ? 'danger' : 'warning'}`}
+      >
+        {t(
+          approvalStatus === 'rejected' ? 'driver_rejected' : 'driver_pending'
+        )}
+      </div>
     );
+  }
+
+  const queued = trips.data.find((trip) => trip.status === 'queued');
+  const past = trips.data.filter((trip) => trip.status !== 'queued');
+  const directions = lines.data
+    .filter((line) => driverDetails.lines?.includes(line._id))
+    .flatMap(({ _id, stationA, stationB }) => [
+      { key: `${_id}-A`, line: _id, from: stationA, to: stationB },
+      { key: `${_id}-B`, line: _id, from: stationB, to: stationA },
+    ]);
+
+  const joinQueue = async (event) => {
+    event.preventDefault();
+    const { line, from } = directions.find(({ key }) => key === direction);
+    await runAction(
+      api.post('/trips', { line, departureStation: from }),
+      t('joined_queue')
+    );
+    trips.reload();
+  };
+
+  return (
+    <div className="mx-auto" style={{ maxWidth: 720 }}>
+      <h2 className="text-primary mb-4">{t('my_trips')}</h2>
+      {error && <div className="alert alert-danger">{error}</div>}
+
+      {queued ? (
+        <>
+          <QueuedTripCard trip={queued} onChange={trips.reload} />
+          {!queued.canManage && (
+            <p className="text-body-secondary mt-2">
+              {t('admin_manages_queue')}
+            </p>
+          )}
+        </>
+      ) : (
+        <form className="card" onSubmit={joinQueue}>
+          <div className="card-body">
+            <label htmlFor="direction" className="form-label">
+              {t('choose_line')}
+            </label>
+            <div className="input-group">
+              <select
+                id="direction"
+                className="form-select"
+                required
+                value={direction}
+                onChange={(e) => setDirection(e.target.value)}
+              >
+                <option value="">{t('select_line')}</option>
+                {directions.map(({ key, from, to }) => (
+                  <option key={key} value={key}>
+                    {t('route', { from, to })}
+                  </option>
+                ))}
+              </select>
+              <button type="submit" className="btn btn-primary">
+                {t('join_queue')}
+              </button>
+            </div>
+            <small className="text-body-secondary">
+              {t('join_queue_note')}
+            </small>
+          </div>
+        </form>
+      )}
+
+      {past.length > 0 && (
+        <>
+          <h5 className="mt-5">{t('past_trips')}</h5>
+          <ul className="list-group">
+            {past.map((trip) => (
+              <li key={trip._id} className="list-group-item d-flex gap-2">
+                <span className="me-auto">
+                  {t('route', {
+                    from: trip.departureStation,
+                    to: trip.arrivalStation,
+                  })}
+                </span>
+                <span className="text-body-secondary">
+                  {new Date(trip.departedAt ?? trip.queuedAt).toLocaleString(
+                    i18n.language
+                  )}
+                </span>
+                <span
+                  className={`badge align-self-center text-bg-${
+                    trip.status === 'departed' ? 'secondary' : 'danger'
+                  }`}
+                >
+                  {t(trip.status)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+  );
 }
 
 export default MyTrips;

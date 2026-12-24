@@ -46,7 +46,7 @@ graph TD
 -   **jsonwebtoken**: JWT authentication
 -   **express-validator**: Input validation
 -   **dotenv**: Environment variable management
--   **Jest**: Unit testing (recommended)
+-   **node:test**: API tests, built into Node.js
 -   **ESLint/Prettier**: Code quality & formatting
 
 ---
@@ -54,7 +54,7 @@ graph TD
 ## Dev & Deployment Notes
 
 -   **Dev**: Use `npm run dev` for hot-reload (see package.json)
--   **Testing**: Run `npm test` for backend tests
+-   **Testing**: Run `npm test` in `server/` for the API tests (needs MongoDB, see the README)
 -   **CI/CD**: GitHub Actions runs tests on PRs, Vercel auto-deploys from `main`
 -   **Env**: Store secrets in `.env` (never commit to git)
 

@@ -1,8 +1,12 @@
+import Line from '../models/Line.js';
 import Station from '../models/Station.js';
 
 // Station admins may only change their own station
 const canManageStation = (user, station) =>
   user.role === 'superadmin' || (user.role === 'admin' && user.station === station.name);
+
+const hasLines = (station) =>
+  Line.exists({ $or: [{ stationA: station.name }, { stationB: station.name }] });
 
 // @desc    Create a new station
 // @route   POST /api/stations
@@ -62,6 +66,10 @@ const updateStation = async (req, res, next) => {
     if (!canManageStation(req.user, station)) {
       return res.status(403).json({ success: false, data: null, message: 'Admins can only update their own station' });
     }
+    // Lines, trips and admins refer to stations by name
+    if (name !== undefined && name !== station.name && (await hasLines(station))) {
+      return res.status(409).json({ success: false, data: null, message: 'A station with lines cannot be renamed' });
+    }
     if (name !== undefined) station.name = name;
     if (admin !== undefined) station.admin = admin;
     if (destinations !== undefined) station.destinations = destinations;
@@ -83,6 +91,9 @@ const deleteStation = async (req, res, next) => {
     }
     if (!canManageStation(req.user, station)) {
       return res.status(403).json({ success: false, data: null, message: 'Admins can only delete their own station' });
+    }
+    if (await hasLines(station)) {
+      return res.status(409).json({ success: false, data: null, message: 'Delete the lines of this station first' });
     }
     await station.deleteOne();
     res.json({ success: true, data: null, message: 'Station deleted successfully' });

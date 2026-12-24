@@ -8,7 +8,7 @@ This document describes the REST API endpoints and backend structure for the Dig
 
 ## Base URL
 
--   **Development:** `http://localhost:5000/api/`
+-   **Development:** `http://localhost:5001/api/`
 
 ---
 
@@ -57,6 +57,7 @@ This document describes the REST API endpoints and backend structure for the Dig
 | Method | Endpoint        | Description           | Access           |
 | ------ | --------------- | --------------------- | ---------------- |
 | GET    | /users/         | Get all users         | Admin/Superadmin |
+| GET    | /users/drivers  | Get all drivers       | Admin/Superadmin |
 | GET    | /users/:id      | Get user by ID        | Admin/Superadmin |
 | PUT    | /users/profile  | Update own profile    | Private          |
 | PUT    | /users/password | Change own password   | Private          |
@@ -69,22 +70,59 @@ This document describes the REST API endpoints and backend structure for the Dig
 #### Approve or reject a driver
 
 -   **PUT** `/users/:id/approval`
--   Body: `{ status }`, either `'approved'` or `'rejected'`
+-   Body: `{ status: 'approved', seats, lines }` or `{ status: 'rejected' }`
+    -   `seats`: passenger seats, 1 to 29. `lines`: 1 to 3 line IDs.
+-   Station admins can only assign lines of their own station.
+-   Rejecting or deleting a driver takes their louage out of the queue.
 
 ---
 
-### Trips
+### Lines
 
-| Method | Endpoint   | Description     | Access                  |
-| ------ | ---------- | --------------- | ----------------------- |
-| GET    | /trips/    | Get all trips   | Public                  |
-| GET    | /trips/:id | Get trip by ID  | Public                  |
-| POST   | /trips/    | Create new trip | Driver/Admin/Superadmin |
-| PUT    | /trips/:id | Update trip     | Driver/Admin/Superadmin |
-| DELETE | /trips/:id | Delete trip     | Driver/Admin/Superadmin |
+| Method | Endpoint   | Description     | Access     |
+| ------ | ---------- | --------------- | ---------- |
+| GET    | /lines/    | Get all lines   | Public     |
+| POST   | /lines/    | Create a line   | Superadmin |
+| PUT    | /lines/:id | Change the fare | Superadmin |
+| DELETE | /lines/:id | Delete a line   | Superadmin |
 
--   Drivers must be approved before they can create, update or delete trips.
--   Admins and superadmins must send an approved driver's ID as `driver` when creating a trip.
+-   Create: `{ stationA, stationB, fare }`. Update: `{ fare }`.
+-   A line works in both directions, so each pair of stations has one line.
+-   A line with louages in its queue cannot be deleted.
+
+---
+
+### Trips (the louage queue)
+
+| Method | Endpoint            | Description                                   | Access           |
+| ------ | ------------------- | --------------------------------------------- | ---------------- |
+| GET    | /trips/             | Louages in the queue, first to leave first    | Public           |
+| GET    | /trips/:id          | Get trip by ID                                | Public           |
+| GET    | /trips/my-trips     | The driver's own trips, with bookings         | Driver           |
+| GET    | /trips/station      | The queue of the admin's station, with bookings | Admin/Superadmin |
+| POST   | /trips/             | Put a louage in the queue                     | Queue manager    |
+| POST   | /trips/:id/depart   | The louage leaves                             | Queue manager    |
+| POST   | /trips/:id/cancel   | Take the louage out of the queue              | Queue manager    |
+| POST   | /trips/:id/bookings | Book seats for a passenger at the station     | Queue manager    |
+
+-   **Queue manager**: the admin of the departure station, a superadmin, or the driver of the louage if the station has no admin.
+-   Filter the public queue with `?departureStation=&arrivalStation=`.
+-   Join the queue: `{ line, departureStation, driver }`. `driver` is required for admins and ignored for drivers.
+-   Seats come from the driver's approval and the price from the line. They cannot be sent.
+-   Station booking: `{ seats, passengerName }`, the name is optional.
+
+---
+
+### Bookings
+
+| Method | Endpoint             | Description              | Access                     |
+| ------ | -------------------- | ------------------------ | -------------------------- |
+| POST   | /bookings/           | Book seats               | Passenger                  |
+| GET    | /bookings/mine       | The passenger's tickets  | Passenger                  |
+| POST   | /bookings/:id/cancel | Cancel and free the seats | The passenger or queue manager |
+
+-   Book: `{ departureStation, arrivalStation, seats }`. The server picks the first louage with enough seats.
+-   A passenger can have one active booking at a time.
 
 ---
 
@@ -99,6 +137,7 @@ This document describes the REST API endpoints and backend structure for the Dig
 | DELETE | /stations/:id | Delete station     | Admin/Superadmin |
 
 -   Station admins can only update or delete their own station.
+-   A station with lines cannot be renamed or deleted.
 
 ---
 
@@ -123,18 +162,26 @@ This document describes the REST API endpoints and backend structure for the Dig
     -   **Note:** Only `'passenger'` and `'driver'` can be set from the frontend. `admin` and `superadmin` are assigned by backend/admin only.
 -   `station`: String (required for admin, station name, not a reference)
 -   `approvalStatus`: 'pending' | 'approved' | 'rejected' (drivers only, default: 'pending')
+-   `driverDetails`: `{ vehicleType, licensePlate, licenseNumber, experience, seats, lines }` (`seats` and `lines` are set on approval)
 -   `createdAt`: Date
+
+### Line Model
+
+-   `stationA`, `stationB`: String (station names, stored in alphabetical order)
+-   `fare`: Number (TND per seat)
 
 ### Trip Model
 
+-   `line`: Line ID (reference to Line, required)
 -   `driver`: User ID (reference to User, required)
--   `departureStation`: String (station name, required)
--   `arrivalStation`: String (station name, required)
--   `availableSeats`: Number (required)
--   `price`: Number (required)
--   `status`: 'active' | 'completed' | 'cancelled' (default: 'active')
+-   `departureStation`, `arrivalStation`: String (station names, required)
+-   `seats`, `availableSeats`: Number (required)
+-   `price`: Number (fare per seat when the louage joined the queue)
+-   `status`: 'queued' | 'departed' | 'cancelled' (default: 'queued')
+-   `queuedAt`, `departedAt`: Date
+-   `bookings`: list of `{ passenger, passengerName, seats, code, status, createdAt }`, never returned by public endpoints
+    -   `status`: 'reserved' | 'cancelled'
 -   `createdBy`: User ID (reference to User, required)
--   `createdAt`: Date
 
 ### Station Model
 
@@ -147,8 +194,8 @@ This document describes the REST API endpoints and backend structure for the Dig
 
 ## Roles & Permissions
 
--   **passenger**: Can view trips, reserve seats (future)
--   **driver**: Can declare trips, manage own trips
+-   **passenger**: Can view the queue and reserve seats
+-   **driver**: Can join the queue of their lines where the station has no admin
 -   **admin**: Can manage drivers, stations, bookings for their station
 -   **superadmin**: Full access
 
@@ -158,6 +205,7 @@ This document describes the REST API endpoints and backend structure for the Dig
 
 -   All responses are JSON: `{ success, data, message }`
 -   On error: `{ success: false, data: null, message: 'Error message' }`
+-   Common booking and queue errors also have a `code`, such as `NO_SEATS` or `ALREADY_BOOKED`, which the client translates
 
 ---
 
