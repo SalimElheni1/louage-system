@@ -17,56 +17,56 @@ import { loadUser } from './features/auth/authSlice';
 import { ThemeContext } from './context/ThemeContext';
 
 function App() {
-  const dispatch = useDispatch();
-  const { theme } = useContext(ThemeContext);
+    const dispatch = useDispatch();
+    const { theme } = useContext(ThemeContext);
 
-  useEffect(() => {
-    dispatch(loadUser());
-  }, [dispatch]);
-  return (
-    <BrowserRouter>
-      <Header />
-      <ToastContainer position="top-center" autoClose={2000} theme={theme} />
-      <main className="container mt-4">
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-          <Route path="/trips" element={<Trips />} />
+    useEffect(() => {
+        dispatch(loadUser());
+    }, [dispatch]);
+    return (
+        <BrowserRouter>
+            <Header />
+            <ToastContainer position="top-center" autoClose={2000} theme={theme} />
+            <main className="container mt-4">
+                <Routes>
+                    <Route path="/" element={<Home />} />
+                    <Route path="/login" element={<Login />} />
+                    <Route path="/register" element={<Register />} />
+                    <Route path="/trips" element={<Trips />} />
 
-          {/* Protected routes */}
-          <Route
-            path="/my-bookings"
-            element={
-              <PrivateRoute allowedRoles={['passenger']}>
-                <MyBookings />
-              </PrivateRoute>
-            }
-          />
-          <Route
-            path="/my-trips"
-            element={
-              <PrivateRoute allowedRoles={['driver']}>
-                <MyTrips />
-              </PrivateRoute>
-            }
-          />
-          <Route
-            path="/station"
-            element={
-              <PrivateRoute allowedRoles={['admin', 'superadmin']}>
-                <StationDashboard />
-              </PrivateRoute>
-            }
-          />
+                    {/* Protected routes */}
+                    <Route
+                        path="/my-bookings"
+                        element={
+                            <PrivateRoute allowedRoles={['passenger']}>
+                                <MyBookings />
+                            </PrivateRoute>
+                        }
+                    />
+                    <Route
+                        path="/my-trips"
+                        element={
+                            <PrivateRoute allowedRoles={['driver']}>
+                                <MyTrips />
+                            </PrivateRoute>
+                        }
+                    />
+                    <Route
+                        path="/station"
+                        element={
+                            <PrivateRoute allowedRoles={['admin', 'superadmin']}>
+                                <StationDashboard />
+                            </PrivateRoute>
+                        }
+                    />
 
-          {/* Catch-all route for 404 Not Found */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </main>
-      <Footer />
-    </BrowserRouter>
-  );
+                    {/* Catch-all route for 404 Not Found */}
+                    <Route path="*" element={<NotFound />} />
+                </Routes>
+            </main>
+            <Footer />
+        </BrowserRouter>
+    );
 }
 
 export default App;

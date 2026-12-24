@@ -1,11 +1,11 @@
-import {configureStore} from '@reduxjs/toolkit';
+import { configureStore } from '@reduxjs/toolkit';
 import authReducer, { sessionExpired } from '../features/auth/authSlice.js';
 import api from '../services/api';
 
 export const store = configureStore({
     reducer: {
-        auth: authReducer,
-    },
+        auth: authReducer
+    }
 });
 
 /**
@@ -18,7 +18,11 @@ const setupAxiosInterceptor = () => {
     api.interceptors.response.use(
         (res) => res,
         (err) => {
-            if (err.response && err.response.status === 401 && store.getState().auth.isAuthenticated) {
+            if (
+                err.response &&
+                err.response.status === 401 &&
+                store.getState().auth.isAuthenticated
+            ) {
                 store.dispatch(sessionExpired());
             }
             return Promise.reject(err);

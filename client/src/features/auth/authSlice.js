@@ -1,22 +1,19 @@
-import {createSlice, createAsyncThunk} from '@reduxjs/toolkit';
+import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import api from '../../services/api';
 
-export const login = createAsyncThunk(
-    'auth/login',
-    async (credentials, {rejectWithValue}) => {
-        try {
-            const response = await api.post('/auth/login', credentials);
-            return response.data.data;
-        } catch (error) {
-            const message = error.response?.data?.message || error.message || 'Login failed';
-            return rejectWithValue(message);
-        }
+export const login = createAsyncThunk('auth/login', async (credentials, { rejectWithValue }) => {
+    try {
+        const response = await api.post('/auth/login', credentials);
+        return response.data.data;
+    } catch (error) {
+        const message = error.response?.data?.message || error.message || 'Login failed';
+        return rejectWithValue(message);
     }
-);
+});
 
 export const registerUser = createAsyncThunk(
     'auth/register',
-    async (userData, {rejectWithValue}) => {
+    async (userData, { rejectWithValue }) => {
         try {
             const response = await api.post('/auth/register', userData);
             // The register endpoint returns the new user's data upon success.
@@ -28,31 +25,25 @@ export const registerUser = createAsyncThunk(
         }
     }
 );
-export const loadUser = createAsyncThunk(
-    'auth/loadUser',
-    async (_, {rejectWithValue}) => {
-        try {
-            const response = await api.get('/auth/profile');
-            return response.data.data;
-        } catch (error) {
-            const message = error.response?.data?.message || error.message || 'Session expired';
-            return rejectWithValue(message);
-        }
+export const loadUser = createAsyncThunk('auth/loadUser', async (_, { rejectWithValue }) => {
+    try {
+        const response = await api.get('/auth/profile');
+        return response.data.data;
+    } catch (error) {
+        const message = error.response?.data?.message || error.message || 'Session expired';
+        return rejectWithValue(message);
     }
-);
+});
 
-export const logoutUser = createAsyncThunk(
-    'auth/logout',
-    async (_, {rejectWithValue}) => {
-        try {
-            await api.post('/auth/logout');
-            return;
-        } catch (error) {
-            const message = error.response?.data?.message || error.message || 'Logout failed';
-            return rejectWithValue(message);
-        }
+export const logoutUser = createAsyncThunk('auth/logout', async (_, { rejectWithValue }) => {
+    try {
+        await api.post('/auth/logout');
+        return;
+    } catch (error) {
+        const message = error.response?.data?.message || error.message || 'Logout failed';
+        return rejectWithValue(message);
     }
-);
+});
 const authSlice = createSlice({
     name: 'auth',
     initialState: {
@@ -122,7 +113,9 @@ const authSlice = createSlice({
             )
             // Matcher for all fulfilled/rejected actions to stop loading
             .addMatcher(
-                (action) => action.type.startsWith('auth/') && (action.type.endsWith('/fulfilled') || action.type.endsWith('/rejected')),
+                (action) =>
+                    action.type.startsWith('auth/') &&
+                    (action.type.endsWith('/fulfilled') || action.type.endsWith('/rejected')),
                 (state) => {
                     state.loading = false;
                 }
@@ -130,5 +123,5 @@ const authSlice = createSlice({
     }
 });
 
-export const {clearRegistration, sessionExpired} = authSlice.actions;
+export const { clearRegistration, sessionExpired } = authSlice.actions;
 export default authSlice.reducer;

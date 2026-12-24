@@ -1,13 +1,13 @@
 import express from 'express';
 import {
-  createStation,
-  getAllStations,
-  getStationById,
-  updateStation,
-  deleteStation
+    createStation,
+    getAllStations,
+    getStationById,
+    updateStation,
+    deleteStation
 } from '../controllers/stationController.js';
 import auth from '../middleware/auth.js';
-import {authorizeRoles} from '../middleware/authorize.js';
+import { authorizeRoles } from '../middleware/authorize.js';
 
 const router = express.Router();
 

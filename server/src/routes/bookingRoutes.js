@@ -8,15 +8,23 @@ import { validate } from '../utils.js';
 const router = express.Router();
 
 router.post(
-  '/',
-  auth,
-  authorizeRoles('passenger'),
-  body(['departureStation', 'arrivalStation'], 'Departure and arrival stations are required').isString().notEmpty(),
-  body('seats', 'Seats must be a number of 1 or more').isInt({ min: 1 }).toInt(),
-  validate,
-  createBooking
+    '/',
+    auth,
+    authorizeRoles('passenger'),
+    body(['departureStation', 'arrivalStation'], 'Departure and arrival stations are required')
+        .isString()
+        .notEmpty(),
+    body('seats', 'Seats must be a number of 1 or more').isInt({ min: 1 }).toInt(),
+    validate,
+    createBooking
 );
 router.get('/mine', auth, authorizeRoles('passenger'), getMyBookings);
-router.post('/:id/cancel', auth, param('id', 'Invalid booking ID').isMongoId(), validate, cancelBooking);
+router.post(
+    '/:id/cancel',
+    auth,
+    param('id', 'Invalid booking ID').isMongoId(),
+    validate,
+    cancelBooking
+);
 
 export default router;

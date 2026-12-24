@@ -13,12 +13,12 @@ const validFare = body('fare', 'Fare must be a positive number').isFloat({ gt: 0
 
 router.get('/', getAllLines);
 router.post(
-  '/',
-  superadminOnly,
-  body(['stationA', 'stationB'], 'Two stations are required').isString().trim().notEmpty(),
-  validFare,
-  validate,
-  createLine
+    '/',
+    superadminOnly,
+    body(['stationA', 'stationB'], 'Two stations are required').isString().trim().notEmpty(),
+    validFare,
+    validate,
+    createLine
 );
 router.put('/:id', superadminOnly, validId, validFare, validate, updateLine);
 router.delete('/:id', superadminOnly, validId, validate, deleteLine);

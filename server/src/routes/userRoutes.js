@@ -1,12 +1,12 @@
 import { Router } from 'express';
 import {
-  getAllUsers,
-  getUserById,
-  updateProfile,
-  changePassword,
-  deleteUser,
-  getDrivers,
-  setDriverApproval,
+    getAllUsers,
+    getUserById,
+    updateProfile,
+    changePassword,
+    deleteUser,
+    getDrivers,
+    setDriverApproval
 } from '../controllers/userController.js';
 import { body, param } from 'express-validator';
 import auth from '../middleware/auth.js';
@@ -33,16 +33,19 @@ router.put('/password', auth, changePassword);
 // Admin: Approve or reject a driver
 const isApproval = body('status').equals('approved');
 router.put(
-  '/:id/approval',
-  auth,
-  authorizeRoles('admin', 'superadmin'),
-  param('id', 'Invalid user ID').isMongoId(),
-  body('status', 'Status must be approved or rejected').isIn(['approved', 'rejected']),
-  body('seats', 'Passenger seats must be between 1 and 29').if(isApproval).isInt({ min: 1, max: 29 }).toInt(),
-  body('lines', 'Choose between 1 and 3 lines').if(isApproval).isArray({ min: 1, max: 3 }),
-  body('lines.*', 'Invalid line ID').if(isApproval).isMongoId(),
-  validate,
-  setDriverApproval
+    '/:id/approval',
+    auth,
+    authorizeRoles('admin', 'superadmin'),
+    param('id', 'Invalid user ID').isMongoId(),
+    body('status', 'Status must be approved or rejected').isIn(['approved', 'rejected']),
+    body('seats', 'Passenger seats must be between 1 and 29')
+        .if(isApproval)
+        .isInt({ min: 1, max: 29 })
+        .toInt(),
+    body('lines', 'Choose between 1 and 3 lines').if(isApproval).isArray({ min: 1, max: 3 }),
+    body('lines.*', 'Invalid line ID').if(isApproval).isMongoId(),
+    validate,
+    setDriverApproval
 );
 
 // Admin: Delete user by ID

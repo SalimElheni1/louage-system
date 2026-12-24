@@ -7,83 +7,79 @@ import api, { runAction } from '../services/api';
 
 const REFRESH_MS = 10000;
 const STATUS_COLORS = {
-  reserved: 'success',
-  departed: 'secondary',
-  cancelled: 'danger',
+    reserved: 'success',
+    departed: 'secondary',
+    cancelled: 'danger'
 };
 
 function MyBookings() {
-  const { t, i18n } = useTranslation();
-  const { data, error, loading, reload } = useApiData(
-    '/bookings/mine',
-    REFRESH_MS
-  );
+    const { t, i18n } = useTranslation();
+    const { data, error, loading, reload } = useApiData('/bookings/mine', REFRESH_MS);
 
-  const cancel = async (id) => {
-    await runAction(api.post(`/bookings/${id}/cancel`), t('booking_cancelled'));
-    await reload();
-  };
+    const cancel = async (id) => {
+        await runAction(api.post(`/bookings/${id}/cancel`), t('booking_cancelled'));
+        await reload();
+    };
 
-  if (loading) return <Spinner />;
+    if (loading) return <Spinner />;
 
-  return (
-    <div className="mx-auto" style={{ maxWidth: 720 }}>
-      <h2 className="text-primary mb-4">{t('my_bookings')}</h2>
-      {error && <div className="alert alert-danger">{error}</div>}
-      {data?.length === 0 && (
-        <div className="text-center p-5 border rounded bg-body-tertiary">
-          <p className="lead">{t('no_tickets')}</p>
-          <Link to="/trips" className="btn btn-primary">
-            {t('find_louage')}
-          </Link>
-        </div>
-      )}
-      {data?.map((ticket) => (
-        <div key={ticket._id} className="card mb-3" data-testid="ticket">
-          <div className="card-body">
-            <div className="d-flex justify-content-between align-items-start gap-2">
-              <h5 className="card-title">
-                {t('route', {
-                  from: ticket.departureStation,
-                  to: ticket.arrivalStation,
-                })}
-              </h5>
-              <span className={`badge text-bg-${STATUS_COLORS[ticket.status]}`}>
-                {t(ticket.status)}
-              </span>
-            </div>
-            <p className="display-6 font-monospace mb-2">{ticket.code}</p>
-            <p className="mb-1">
-              {t('seats')}: {ticket.seats} · {ticket.total} {t('tnd')}
-            </p>
-            <p className="mb-1">
-              {t('driver')}: {ticket.driver?.firstName}{' '}
-              {ticket.driver?.lastName} ·{' '}
-              <bdi>{ticket.driver?.driverDetails?.licensePlate}</bdi>
-            </p>
-            <p className="text-body-secondary small mb-0">
-              {new Date(ticket.createdAt).toLocaleString(i18n.language)}
-            </p>
-            {ticket.status === 'reserved' && (
-              <div className="d-flex justify-content-between align-items-center mt-3">
-                <span>
-                  {ticket.availableSeats === 0
-                    ? t('leaving_now')
-                    : t('leaves_when_full', { left: ticket.availableSeats })}
-                </span>
-                <ConfirmButton
-                  className="btn btn-outline-danger btn-sm"
-                  onConfirm={() => cancel(ticket._id)}
-                >
-                  {t('cancel_booking')}
-                </ConfirmButton>
-              </div>
+    return (
+        <div className="mx-auto" style={{ maxWidth: 720 }}>
+            <h2 className="text-primary mb-4">{t('my_bookings')}</h2>
+            {error && <div className="alert alert-danger">{error}</div>}
+            {data?.length === 0 && (
+                <div className="text-center p-5 border rounded bg-body-tertiary">
+                    <p className="lead">{t('no_tickets')}</p>
+                    <Link to="/trips" className="btn btn-primary">
+                        {t('find_louage')}
+                    </Link>
+                </div>
             )}
-          </div>
+            {data?.map((ticket) => (
+                <div key={ticket._id} className="card mb-3" data-testid="ticket">
+                    <div className="card-body">
+                        <div className="d-flex justify-content-between align-items-start gap-2">
+                            <h5 className="card-title">
+                                {t('route', {
+                                    from: ticket.departureStation,
+                                    to: ticket.arrivalStation
+                                })}
+                            </h5>
+                            <span className={`badge text-bg-${STATUS_COLORS[ticket.status]}`}>
+                                {t(ticket.status)}
+                            </span>
+                        </div>
+                        <p className="display-6 font-monospace mb-2">{ticket.code}</p>
+                        <p className="mb-1">
+                            {t('seats')}: {ticket.seats} · {ticket.total} {t('tnd')}
+                        </p>
+                        <p className="mb-1">
+                            {t('driver')}: {ticket.driver?.firstName} {ticket.driver?.lastName} ·{' '}
+                            <bdi>{ticket.driver?.driverDetails?.licensePlate}</bdi>
+                        </p>
+                        <p className="text-body-secondary small mb-0">
+                            {new Date(ticket.createdAt).toLocaleString(i18n.language)}
+                        </p>
+                        {ticket.status === 'reserved' && (
+                            <div className="d-flex justify-content-between align-items-center mt-3">
+                                <span>
+                                    {ticket.availableSeats === 0
+                                        ? t('leaving_now')
+                                        : t('leaves_when_full', { left: ticket.availableSeats })}
+                                </span>
+                                <ConfirmButton
+                                    className="btn btn-outline-danger btn-sm"
+                                    onConfirm={() => cancel(ticket._id)}
+                                >
+                                    {t('cancel_booking')}
+                                </ConfirmButton>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            ))}
         </div>
-      ))}
-    </div>
-  );
+    );
 }
 
 export default MyBookings;

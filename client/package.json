@@ -16,11 +16,11 @@
     "axios": "^1.10.0",
     "bootstrap": "^5.3.7",
     "dexie": "^4.0.11",
-    "i18next": "^25.3.1",
+    "i18next": "^27.2.16",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-hook-form": "^7.59.0",
-    "react-i18next": "^15.6.0",
+    "react-i18next": "^18.0.4",
     "react-redux": "^9.2.0",
     "react-router-dom": "^7.6.3",
     "react-toastify": "^11.2.0",
@@ -43,9 +43,9 @@
     "eslint-plugin-react-refresh": "^0.4.20",
     "eslint-plugin-unused-imports": "^4.1.4",
     "globals": "^16.3.0",
-    "jsdom": "^24.1.0",
+    "jsdom": "^31.3.0",
     "prettier": "^3.6.2",
     "vite": "^7.0.2",
-    "vitest": "^3.2.4"
+    "vitest": "^5.1.2"
   }
 }

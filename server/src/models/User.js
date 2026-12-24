@@ -22,7 +22,7 @@ const UserSchema = new mongoose.Schema({
         type: String,
         required: true,
         unique: true,
-        match: [/.+\@.+\..+/, 'Please enter a valid email']
+        match: [/.+@.+\..+/, 'Please enter a valid email']
     },
     password: {
         type: String,
@@ -41,31 +41,43 @@ const UserSchema = new mongoose.Schema({
     },
     station: {
         type: String,
-        required: function() { return this.role === 'admin'; },
+        required: function () {
+            return this.role === 'admin';
+        },
         trim: true
     },
     // Drivers must be approved by an admin before they can manage trips
     approvalStatus: {
         type: String,
         enum: ['pending', 'approved', 'rejected'],
-        default: function() { return this.role === 'driver' ? 'pending' : undefined; }
+        default: function () {
+            return this.role === 'driver' ? 'pending' : undefined;
+        }
     },
     driverDetails: {
         vehicleType: {
             type: String,
-            required: function() { return this.role === 'driver'; }
+            required: function () {
+                return this.role === 'driver';
+            }
         },
         licensePlate: {
             type: String,
-            required: function() { return this.role === 'driver'; }
+            required: function () {
+                return this.role === 'driver';
+            }
         },
         licenseNumber: {
             type: String,
-            required: function() { return this.role === 'driver'; }
+            required: function () {
+                return this.role === 'driver';
+            }
         },
         experience: {
             type: String,
-            required: function() { return this.role === 'driver'; }
+            required: function () {
+                return this.role === 'driver';
+            }
         },
         // Set by the admin who approves the driver, from the vehicle and the operating card
         seats: { type: Number, min: 1, max: 29 },

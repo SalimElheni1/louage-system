@@ -16,7 +16,7 @@ const app = express();
 // Number of reverse proxies in front of the server. Without it, every client behind
 // the proxy shares one IP address, and therefore one login rate limit.
 if (process.env.TRUST_PROXY) {
-  app.set('trust proxy', Number(process.env.TRUST_PROXY));
+    app.set('trust proxy', Number(process.env.TRUST_PROXY));
 }
 
 app.use(
@@ -27,11 +27,16 @@ app.use(
 
             const allowedOrigins = (process.env.CORS_ORIGIN || '').split(',');
             if (allowedOrigins.indexOf(origin) === -1) {
-                return callback(new Error('The CORS policy for this site does not allow access from the specified Origin.'), false);
+                return callback(
+                    new Error(
+                        'The CORS policy for this site does not allow access from the specified Origin.'
+                    ),
+                    false
+                );
             }
             return callback(null, true);
         },
-        credentials: true,
+        credentials: true
     })
 );
 
@@ -39,7 +44,7 @@ app.use(
 app.use(express.json());
 app.use(cookieParser());
 
-// Mount the health check routes at /api/health. 
+// Mount the health check routes at /api/health.
 // This allows external services or monitoring tools to check if the API is running and healthy.
 app.use('/api/health', healthRoutes);
 
@@ -52,7 +57,7 @@ app.use('/api/bookings', bookingRoutes);
 
 // Basic route
 app.get('/', (req, res) => {
-  res.send('Digital Louage System API is running!');
+    res.send('Digital Louage System API is running!');
 });
 
 // Global error handler (should be after all routes)
