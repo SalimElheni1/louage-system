@@ -408,6 +408,154 @@ describe('bookings', () => {
     });
 });
 
+describe('stations', () => {
+    const create = (as, body) => request('POST', '/stations', { as, body });
+
+    test('only a superadmin creates stations and appoints admins', async () => {
+        const { superadmin, admin, passenger, driver, other } = ctx;
+        assert.equal((await create(admin, { name: 'Gafsa' })).status, 403);
+        const { status, data } = await create(superadmin, { name: 'Gafsa' });
+        assert.equal(status, 201);
+        assert.equal((await create(superadmin, { name: 'Gafsa' })).status, 409);
+        assert.equal(
+            (await create(superadmin, { name: 'X', location: { latitude: 99, longitude: 0 } }))
+                .status,
+            400
+        );
+        assert.equal((await create(superadmin, { name: 'X', location: {} })).status, 400);
+
+        const appoint = (as, email) =>
+            request('POST', `/stations/${data._id}/admins`, { as, body: { email } });
+        assert.equal((await appoint(admin, 'passenger@example.com')).status, 403);
+        assert.equal((await appoint(superadmin, 'driver@example.com')).code, 'NO_PASSENGER');
+        assert.equal((await appoint(superadmin, 'passenger@example.com')).status, 200);
+        assert.equal((await request('GET', '/trips/station', { as: passenger })).status, 200);
+
+        const list = await request('GET', '/stations');
+        const gafsa = list.data.find(({ name }) => name === 'Gafsa');
+        assert.deepEqual(gafsa.admins, [
+            { _id: passenger.id, firstName: 'passenger', lastName: 'Test' }
+        ]);
+        assert.equal(
+            (await request('DELETE', `/stations/${data._id}`, { as: superadmin })).status,
+            409
+        );
+
+        const remove = (id) =>
+            request('DELETE', `/stations/${data._id}/admins/${id}`, { as: superadmin });
+        assert.equal((await remove(driver.id)).status, 404);
+        assert.equal((await remove(other.id)).status, 404);
+        assert.equal((await remove(passenger.id)).status, 200);
+        assert.equal((await request('GET', '/trips/station', { as: passenger })).status, 403);
+        assert.equal(
+            (await request('DELETE', `/stations/${data._id}`, { as: superadmin })).status,
+            200
+        );
+    });
+
+    test('an admin updates only the status and location of their own station', async () => {
+        const [tunis, sousse] = await Promise.all(
+            ['Tunis', 'Sousse'].map((name) => Station.findOne({ name }))
+        );
+        const update = (station, body) =>
+            request('PUT', `/stations/${station.id}`, { as: ctx.admin, body });
+        const location = { latitude: 36.8, longitude: 10.18 };
+        assert.equal((await update(sousse, { online: false })).status, 403);
+        assert.equal((await update(tunis, { name: 'X' })).status, 403);
+        assert.equal((await update(tunis, { online: 'no' })).status, 400);
+        const res = await update(tunis, { online: false, location });
+        assert.deepEqual([res.data.online, res.data.location], [false, location]);
+        assert.equal((await update(tunis, { location: null })).data.location, undefined);
+    });
+
+    test('online booking is closed while a station is offline', async () => {
+        const { data: trip } = await join(ctx.driver, ctx.kebili, 'Kebili');
+        await Station.updateOne({ name: 'Kebili' }, { online: false });
+        assert.equal((await book(ctx.passenger, 1)).code, 'STATION_OFFLINE');
+        const body = { seats: 1 };
+        assert.equal(
+            (await request('POST', `/trips/${trip._id}/bookings`, { as: ctx.driver, body })).status,
+            201
+        );
+    });
+});
+
+describe('home pickup', () => {
+    const near = { address: '1 Main Street', latitude: 33.75, longitude: 8.97 };
+    const bookWithPickup = (pickup) =>
+        request('POST', '/bookings', {
+            as: ctx.passenger,
+            body: { departureStation: 'Kebili', arrivalStation: 'Tunis', seats: 1, pickup }
+        });
+
+    beforeEach(() => join(ctx.driver, ctx.kebili, 'Kebili'));
+
+    test('is limited to 10 km around stations with a location', async () => {
+        assert.equal((await bookWithPickup(near)).code, 'NO_PICKUP');
+        await Station.updateOne(
+            { name: 'Kebili' },
+            { location: { latitude: 33.7, longitude: 8.97 } }
+        );
+        assert.equal((await bookWithPickup({ ...near, latitude: 33.8 })).code, 'PICKUP_TOO_FAR');
+        assert.equal((await bookWithPickup({ ...near, address: ' ' })).status, 400);
+        assert.equal((await bookWithPickup({ address: 'Home' })).status, 400);
+        const ok = await bookWithPickup({ ...near, status: 'accepted' });
+        assert.deepEqual(ok.data.pickup, { address: near.address, status: 'requested' });
+    });
+
+    test('is answered by the driver, who loses the address after the trip', async () => {
+        await Station.updateOne(
+            { name: 'Kebili' },
+            { location: { latitude: 33.7, longitude: 8.97 } }
+        );
+        const { data: ticket } = await bookWithPickup(near);
+        const answer = (as, accept) =>
+            request('POST', `/bookings/${ticket._id}/pickup`, { as, body: { accept } });
+        for (const user of [ctx.passenger, ctx.driver2, ctx.admin]) {
+            assert.equal((await answer(user, true)).status, 403);
+        }
+        assert.equal((await answer(ctx.driver, 'yes')).status, 400);
+        assert.equal((await answer(ctx.driver, true)).status, 200);
+        const mine = await request('GET', '/bookings/mine', { as: ctx.passenger });
+        assert.equal(mine.data[0].pickup.status, 'accepted');
+
+        const trips = async () =>
+            (await request('GET', '/trips/my-trips', { as: ctx.driver })).data[0];
+        const trip = await trips();
+        assert.equal(trip.bookings[0].pickup.address, near.address);
+        assert.equal(trip.bookings[0].passenger.phone, '20000000');
+        await request('POST', `/trips/${trip._id}/depart`, { as: ctx.driver });
+        assert.deepEqual((await trips()).bookings, []);
+        const stored = await Trip.findById(trip._id).select('+bookings');
+        assert.equal(stored.bookings[0].pickup, undefined);
+        assert.equal((await answer(ctx.driver, false)).status, 409);
+    });
+});
+
+test('changing the password ends every other session', async () => {
+    const body = { email: 'passenger@example.com', password: 'secret1' };
+    const old = {
+        cookie: `token=${jwt.sign({ id: ctx.passenger.id, iat: Math.floor(Date.now() / 1000) - 60 }, process.env.JWT_SECRET)}`
+    };
+    const change = (passwords) => request('PUT', '/users/password', { as: old, body: passwords });
+    assert.equal((await change({ currentPassword: 'wrong', newPassword: 'secret2' })).status, 400);
+    assert.equal((await change({ currentPassword: 'secret1', newPassword: 'short' })).status, 400);
+    assert.equal((await change({ currentPassword: 'secret1' })).status, 400);
+    const changed = await change({ currentPassword: 'secret1', newPassword: 'secret2' });
+    assert.equal(changed.status, 200);
+    assert.equal((await request('GET', '/auth/profile', { as: old })).status, 401);
+    assert.equal((await request('GET', '/auth/profile', { as: changed })).status, 200);
+    const again = await request('PUT', '/users/password', {
+        as: changed,
+        body: { currentPassword: 'secret1', newPassword: 'secret3' }
+    });
+    assert.equal(again.status, 400);
+    assert.equal(
+        (await request('POST', '/auth/login', { body: { ...body, password: 'secret2' } })).status,
+        200
+    );
+});
+
 test('login is blocked after 20 failed attempts', async () => {
     const attempt = () =>
         request('POST', '/auth/login', {

@@ -1,5 +1,5 @@
 // Fills an empty database with example data for local development: npm run seed
-// The fares are examples, not the official ones.
+// The fares are examples, not the official ones, and the locations are city centres.
 import 'dotenv/config';
 import mongoose from 'mongoose';
 import Line from '../src/models/Line.js';
@@ -20,9 +20,13 @@ try {
         throw new Error('The database already contains data, nothing was changed');
     }
 
-    await Station.create(
-        ['Tunis', 'Bizerte', 'Sousse', 'Sfax', 'Kebili'].map((name) => ({ name }))
-    );
+    await Station.create([
+        { name: 'Tunis', location: { latitude: 36.8065, longitude: 10.1815 } },
+        { name: 'Bizerte', location: { latitude: 37.2744, longitude: 9.8739 } },
+        { name: 'Sousse', location: { latitude: 35.8256, longitude: 10.636 } },
+        { name: 'Sfax', location: { latitude: 34.7406, longitude: 10.7603 } },
+        { name: 'Kebili' } // No location, so no home pickup
+    ]);
     const lines = await Line.create([
         { stationA: 'Tunis', stationB: 'Bizerte', fare: 6 },
         { stationA: 'Tunis', stationB: 'Sousse', fare: 12 },

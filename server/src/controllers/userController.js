@@ -2,10 +2,13 @@ import Line from '../models/Line.js';
 import Trip from '../models/Trip.js';
 import User from '../models/User.js';
 import { compare } from 'bcryptjs';
-import { fail } from '../utils.js';
+import { fail, setAuthCookie } from '../utils.js';
 
 const removeFromQueue = (driverId) =>
-    Trip.updateMany({ driver: driverId, status: 'queued' }, { status: 'cancelled' });
+    Trip.updateMany(
+        { driver: driverId, status: 'queued' },
+        { $set: { status: 'cancelled' }, $unset: { 'bookings.$[].pickup': 1 } }
+    );
 
 // @desc    Get all users (admin only)
 // @route   GET /api/users/
@@ -39,7 +42,7 @@ const getUserById = async (req, res, next) => {
 // @access  Private
 const updateProfile = async (req, res, next) => {
     try {
-        const allowedFields = ['firstName', 'lastName', 'username', 'email'];
+        const allowedFields = ['firstName', 'lastName', 'username', 'email', 'phone'];
         const updates = {};
         for (const field of allowedFields) {
             if (req.body[field] !== undefined) {
@@ -77,6 +80,7 @@ const changePassword = async (req, res, next) => {
         }
         user.password = newPassword;
         await user.save();
+        setAuthCookie(res, user); // The change ended every session, so this one needs a new token
         res.json({ success: true, data: null, message: 'Password updated successfully' });
     } catch (error) {
         next(error);

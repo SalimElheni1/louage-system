@@ -57,6 +57,17 @@ function MyBookings() {
                             {t('driver')}: {ticket.driver?.firstName} {ticket.driver?.lastName} ·{' '}
                             <bdi>{ticket.driver?.driverDetails?.licensePlate}</bdi>
                         </p>
+                        {ticket.pickup && (
+                            <p className="mb-1">
+                                {t(`pickup_${ticket.pickup.status}`)}: {ticket.pickup.address}
+                                {ticket.pickup.status === 'declined' && (
+                                    <>
+                                        <br />
+                                        <strong>{t('come_to_station')}</strong>
+                                    </>
+                                )}
+                            </p>
+                        )}
                         <p className="text-body-secondary small mb-0">
                             {new Date(ticket.createdAt).toLocaleString(i18n.language)}
                         </p>

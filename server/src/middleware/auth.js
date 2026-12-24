@@ -21,8 +21,12 @@ const auth = async (req, res, next) => {
     try {
         // The token only proves identity. Role, station and approval are read from the
         // database so that deleting or changing a user takes effect immediately.
-        const user = await User.findById(decoded.id).select('username role station approvalStatus');
-        if (!user) {
+        const user = await User.findById(decoded.id).select(
+            'username role station approvalStatus passwordChangedAt'
+        );
+        // Token times are in whole seconds
+        const changedAt = Math.floor((user?.passwordChangedAt ?? 0) / 1000);
+        if (!user || decoded.iat < changedAt) {
             return res.status(401).json({ error: 'Token is not valid' });
         }
 

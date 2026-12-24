@@ -9,6 +9,9 @@ import Trips from './pages/Trips';
 import MyBookings from './pages/MyBookings';
 import MyTrips from './pages/MyTrips';
 import StationDashboard from './pages/StationDashboard';
+import Network from './pages/Network';
+import Profile from './pages/Profile';
+import TextPage from './pages/TextPage';
 import NotFound from './pages/NotFound';
 import PrivateRoute from './components/PrivateRoute';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
@@ -34,7 +37,19 @@ function App() {
                     <Route path="/register" element={<Register />} />
                     <Route path="/trips" element={<Trips />} />
 
+                    <Route path="/about" element={<TextPage page="about" />} />
+                    <Route path="/terms" element={<TextPage page="terms" />} />
+                    <Route path="/privacy" element={<TextPage page="privacy" />} />
+
                     {/* Protected routes */}
+                    <Route
+                        path="/profile"
+                        element={
+                            <PrivateRoute>
+                                <Profile />
+                            </PrivateRoute>
+                        }
+                    />
                     <Route
                         path="/my-bookings"
                         element={
@@ -56,6 +71,15 @@ function App() {
                         element={
                             <PrivateRoute allowedRoles={['admin', 'superadmin']}>
                                 <StationDashboard />
+                            </PrivateRoute>
+                        }
+                    />
+
+                    <Route
+                        path="/network"
+                        element={
+                            <PrivateRoute allowedRoles={['superadmin']}>
+                                <Network />
                             </PrivateRoute>
                         }
                     />

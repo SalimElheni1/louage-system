@@ -2,7 +2,7 @@
 
 A booking app for Tunisian **louage** shared taxis. Passengers find a line and reserve seats, drivers join the queue of their line, and station admins approve drivers and run the queue. As in real life, a louage has no timetable: it leaves when it is full.
 
-> **Status: work in progress.** Lines, louage queues, seat booking, tickets, driver approval and the station dashboard work. Offline mode, home pickup and SMS are not built yet. See [docs/SCOPE.md](docs/SCOPE.md) for the MVP scope.
+> **Status: work in progress.** Lines, louage queues, seat booking, tickets, driver approval, home pickup and station management work. SMS and offline reservations are not built yet. See [docs/SCOPE.md](docs/SCOPE.md) for the MVP scope.
 
 ## Planned MVP features
 
@@ -28,7 +28,7 @@ REST API with role-based access (passenger, driver, admin, superadmin):
 
 - `/auth`: register, login, logout, profile
 - `/users`: profile and password updates, admin user management, driver approval
-- `/stations`: CRUD
+- `/stations`: CRUD, station admins, online booking on or off
 - `/lines`: routes between two stations, with their official fare
 - `/trips`: the louage queue
 - `/bookings`: seat reservations and tickets
@@ -55,6 +55,14 @@ npm run seed --prefix server
 
 # run client and server together
 npm run dev
+```
+
+### First superadmin
+
+A superadmin manages stations, lines, fares and station admins. Register an account in the app, then run:
+
+```bash
+npm run make-superadmin --prefix server -- someone@example.com
 ```
 
 ### Tests

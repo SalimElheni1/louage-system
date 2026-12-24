@@ -1,11 +1,23 @@
 import mongoose from 'mongoose';
 
+// Asks the driver to collect the passenger near the departure station
+const PickupSchema = new mongoose.Schema(
+    {
+        address: { type: String, required: true, trim: true, maxlength: 200 },
+        latitude: { type: Number, required: true },
+        longitude: { type: Number, required: true },
+        status: { type: String, enum: ['requested', 'accepted', 'declined'], default: 'requested' }
+    },
+    { _id: false }
+);
+
 const BookingSchema = new mongoose.Schema({
     // Online bookings have a passenger account, bookings made at the station may only have a name
     passenger: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     passengerName: { type: String, trim: true, maxlength: 80 },
     seats: { type: Number, required: true, min: 1 },
     code: { type: String, required: true },
+    pickup: { type: PickupSchema },
     status: { type: String, enum: ['reserved', 'cancelled'], default: 'reserved' },
     createdAt: { type: Date, default: Date.now }
 });

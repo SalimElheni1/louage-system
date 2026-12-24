@@ -65,7 +65,8 @@ This document describes the REST API endpoints and backend structure for the Dig
 | PUT    | /users/:id/approval | Approve/reject a driver | Admin/Superadmin |
 
 -   Station admins cannot delete `admin` or `superadmin` accounts; only a superadmin can.
--   `station` cannot be changed through `/users/profile`.
+-   `/users/profile` accepts `{ firstName, lastName, username, email, phone }`.
+-   Changing the password (`{ currentPassword, newPassword }`) logs out every other device.
 
 #### Approve or reject a driver
 
@@ -120,24 +121,32 @@ This document describes the REST API endpoints and backend structure for the Dig
 | POST   | /bookings/           | Book seats               | Passenger                  |
 | GET    | /bookings/mine       | The passenger's tickets  | Passenger                  |
 | POST   | /bookings/:id/cancel | Cancel and free the seats | The passenger or queue manager |
+| POST   | /bookings/:id/pickup | Accept or decline a home pickup | The driver or queue manager |
 
 -   Book: `{ departureStation, arrivalStation, seats }`. The server picks the first louage with enough seats.
 -   A passenger can have one active booking at a time.
+-   Home pickup: add `pickup: { address, latitude, longitude }` when booking, at most 10 km from a station that has a location. Answer with `{ accept: true | false }`.
+-   Pickup addresses are erased when the louage leaves or the booking is cancelled.
 
 ---
 
 ### Stations
 
-| Method | Endpoint      | Description        | Access           |
-| ------ | ------------- | ------------------ | ---------------- |
-| GET    | /stations/    | Get all stations   | Public           |
-| GET    | /stations/:id | Get station by ID  | Public           |
-| POST   | /stations/    | Create new station | Admin/Superadmin |
-| PUT    | /stations/:id | Update station     | Admin/Superadmin |
-| DELETE | /stations/:id | Delete station     | Admin/Superadmin |
+| Method | Endpoint                     | Description               | Access                       |
+| ------ | ---------------------------- | ------------------------- | ---------------------------- |
+| GET    | /stations/                   | Get all stations          | Public                       |
+| GET    | /stations/:id                | Get station by ID         | Public                       |
+| POST   | /stations/                   | Create new station        | Superadmin                   |
+| PUT    | /stations/:id                | Update station            | Superadmin, or its own admin |
+| DELETE | /stations/:id                | Delete station            | Superadmin                   |
+| POST   | /stations/:id/admins         | Appoint an admin          | Superadmin                   |
+| DELETE | /stations/:id/admins/:userId | Remove an admin           | Superadmin                   |
 
--   Station admins can only update or delete their own station.
--   A station with lines cannot be renamed or deleted.
+-   Create: `{ name, location }`. Update: `{ name, online, location }`. `location` is `{ latitude, longitude }`, or `null` to remove it.
+-   A station's admin can change `online` and `location`, but not `name`.
+-   Online booking is closed while `online` is `false`. Whoever manages the queue can still add passengers.
+-   Appoint an admin: `{ email }` of a registered passenger. Removed admins become passengers again.
+-   A station with lines or admins cannot be renamed or deleted.
 
 ---
 
@@ -179,16 +188,17 @@ This document describes the REST API endpoints and backend structure for the Dig
 -   `price`: Number (fare per seat when the louage joined the queue)
 -   `status`: 'queued' | 'departed' | 'cancelled' (default: 'queued')
 -   `queuedAt`, `departedAt`: Date
--   `bookings`: list of `{ passenger, passengerName, seats, code, status, createdAt }`, never returned by public endpoints
+-   `bookings`: list of `{ passenger, passengerName, seats, code, pickup, status, createdAt }`, never returned by public endpoints
     -   `status`: 'reserved' | 'cancelled'
 -   `createdBy`: User ID (reference to User, required)
 
 ### Station Model
 
 -   `name`: String (required, unique)
--   `admin`: User ID (reference to User, nullable)
--   `destinations`: [Station IDs] (array of references to Station)
+-   `online`: Boolean (default: true)
+-   `location`: `{ latitude, longitude }` (optional, needed for home pickup)
 -   `createdAt`: Date
+-   `admins`: added to answers, the users with role `admin` whose `station` is this name
 
 ---
 

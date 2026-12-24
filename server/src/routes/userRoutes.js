@@ -25,10 +25,28 @@ router.get('/drivers', auth, authorizeRoles('admin', 'superadmin'), getDrivers);
 router.get('/:id', auth, authorizeRoles('admin', 'superadmin'), getUserById);
 
 // Private: Update own profile
-router.put('/profile', auth, updateProfile);
+router.put(
+    '/profile',
+    auth,
+    body(['firstName', 'lastName', 'username', 'phone'], 'Please fill in every field')
+        .optional()
+        .isString()
+        .trim()
+        .notEmpty(),
+    body('email', 'Please include a valid email').optional().isEmail(),
+    validate,
+    updateProfile
+);
 
 // Private: Change own password
-router.put('/password', auth, changePassword);
+router.put(
+    '/password',
+    auth,
+    body('currentPassword', 'Current password is required').isString().notEmpty(),
+    body('newPassword', 'Password must be 6+ characters').isString().isLength({ min: 6 }),
+    validate,
+    changePassword
+);
 
 // Admin: Approve or reject a driver
 const isApproval = body('status').equals('approved');

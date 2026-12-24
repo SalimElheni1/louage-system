@@ -6,7 +6,7 @@
 
 -   [x] Search available trips
 -   [ ] Reserve seats (online: done, offline: to do)
--   [ ] Request home pickup (10km radius)
+-   [x] Request home pickup (10km radius)
 -   [x] Receive digital ticket
 
 ### Driver
@@ -14,13 +14,13 @@
 -   [x] Register vehicle (admin approval required)
 -   [x] Join the queue of a line (replaces fixed trip schedules, see below)
 -   [x] Manage seat availability
--   [ ] Accept home pickup requests
+-   [x] Accept home pickup requests
 
 ### Station Admin
 
 -   [x] Approve/reject drivers
 -   [x] Override bookings (add or cancel any booking at their station)
--   [ ] Mark station offline
+-   [x] Mark station offline
 -   [ ] Resolve booking conflicts
 
 ---

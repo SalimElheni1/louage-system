@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import ConfirmButton from '../ConfirmButton';
+import PickupRequest from './PickupRequest';
 import SeatsBadge from './SeatsBadge';
 import api, { runAction } from '../../services/api';
 
@@ -56,11 +57,19 @@ function QueuedTripCard({ trip, onChange }) {
                         {bookings.map((booking) => (
                             <li
                                 key={booking._id}
-                                className="list-group-item d-flex align-items-center gap-2"
+                                className="list-group-item d-flex flex-wrap align-items-center gap-2"
                             >
                                 <code>{booking.code}</code>
                                 <span className="me-auto">
                                     {nameOf(booking)} × {booking.seats}
+                                    {booking.passenger?.phone && (
+                                        <a
+                                            className="d-block small"
+                                            href={`tel:${booking.passenger.phone}`}
+                                        >
+                                            <bdi>{booking.passenger.phone}</bdi>
+                                        </a>
+                                    )}
                                 </span>
                                 {trip.canManage && (
                                     <ConfirmButton
@@ -74,6 +83,18 @@ function QueuedTripCard({ trip, onChange }) {
                                     >
                                         {t('cancel')}
                                     </ConfirmButton>
+                                )}
+                                {booking.pickup && (
+                                    <PickupRequest
+                                        booking={booking}
+                                        onAnswer={(accept) =>
+                                            act(
+                                                `/bookings/${booking._id}/pickup`,
+                                                t('pickup_answered'),
+                                                { accept }
+                                            )
+                                        }
+                                    />
                                 )}
                             </li>
                         ))}

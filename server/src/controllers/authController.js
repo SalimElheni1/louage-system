@@ -1,16 +1,7 @@
-import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 import { compare } from 'bcryptjs';
 import { validationResult } from 'express-validator';
-
-// Helper function to generate JWT token
-const generateToken = (user) => {
-    return jwt.sign(
-        { id: user._id },
-        process.env.JWT_SECRET,
-        { expiresIn: '7d' } // Token expires in 7 days
-    );
-};
+import { setAuthCookie } from '../utils.js';
 
 // @desc    Register a new user
 // @route   POST /api/auth/register
@@ -76,16 +67,7 @@ const register = async (req, res, next) => {
         // Save to database
         await user.save();
 
-        // Generate token
-        const token = generateToken(user);
-
-        // Set token as HTTP-only cookie
-        res.cookie('token', token, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: 'strict',
-            maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
-        });
+        setAuthCookie(res, user);
 
         const responseData = {
             _id: user._id,
@@ -144,16 +126,7 @@ const login = async (req, res, next) => {
                 .json({ success: false, data: null, message: 'Invalid credentials' });
         }
 
-        // Generate token
-        const token = generateToken(user);
-
-        // Set token as HTTP-only cookie
-        res.cookie('token', token, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: 'strict',
-            maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
-        });
+        setAuthCookie(res, user);
 
         const responseData = {
             _id: user._id,

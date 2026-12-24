@@ -30,7 +30,6 @@
     "footer_lead": "Relier la Tunisie grâce à un transport partagé sûr, abordable et pratique.",
     "footer_quicklinks": "Liens rapides",
     "footer_about": "À propos",
-    "footer_contact": "Contact",
     "footer_terms": "Conditions d'utilisation",
     "footer_privacy": "Politique de confidentialité",
     "footer_rights": "Tous droits réservés.",
@@ -101,7 +100,6 @@
     "arabic": "Arabe",
     "welcome_new_user": "Bienvenue",
     "brand_name": "Louage Digital",
-    "footer_follow_us": "Suivez-nous",
     "find_louage": "Trouver un louage",
     "find_louage_desc": "Les louages partent dès qu'ils sont complets. Choisissez votre ligne pour voir la file et réserver vos places.",
     "choose_station": "Choisissez une station",
@@ -157,6 +155,60 @@
     "reject": "Refuser",
     "driver_approved": "Chauffeur approuvé",
     "driver_was_rejected": "Chauffeur refusé",
+    "network": "Stations et lignes",
+    "lines": "Lignes",
+    "lines_note": "Une ligne fonctionne dans les deux sens au même tarif. Les louages déjà dans la file gardent leur prix quand un tarif change.",
+    "fare": "Tarif",
+    "first_station": "Première station",
+    "second_station": "Deuxième station",
+    "add_line": "Ajouter la ligne",
+    "line_added": "Ligne ajoutée",
+    "line_deleted": "Ligne supprimée",
+    "fare_saved": "Tarif enregistré",
+    "save": "Enregistrer",
+    "delete": "Supprimer",
+    "remove": "Retirer",
+    "station_name": "Nom de la station",
+    "add_station": "Ajouter la station",
+    "station_added": "Station ajoutée",
+    "station_deleted": "Station supprimée",
+    "station_admins": "Responsables de la station",
+    "no_station_admin": "Pas de responsable : les chauffeurs gèrent eux-mêmes leur louage ici.",
+    "passenger_email": "E-mail d'un compte passager",
+    "add_admin": "Ajouter",
+    "admin_added": "Responsable ajouté",
+    "admin_removed": "Responsable retiré",
+    "online_booking": "La réservation en ligne est ouverte",
+    "station_now_online": "La réservation en ligne est ouverte",
+    "station_now_offline": "La réservation en ligne est fermée",
+    "latitude": "Latitude",
+    "longitude": "Longitude",
+    "location_note": "La prise en charge à domicile est proposée à moins de 10 km de ce point. Laissez vide pour la désactiver.",
+    "location_saved": "Position enregistrée",
+    "station_settings": "Réglages de la station",
+    "other_drivers": "Autres chauffeurs ({{total}})",
+    "driver_saved": "Chauffeur enregistré",
+    "pickup_wanted": "Venez me chercher à domicile (à 10 km maximum de la station)",
+    "pickup_address": "Adresse de prise en charge",
+    "use_my_location": "Utiliser ma position actuelle",
+    "location_found": "Position trouvée ✓",
+    "location_failed": "Impossible de trouver votre position. Autorisez l'accès à la position et réessayez.",
+    "pickup_note": "Partagez votre position depuis l'endroit où l'on doit venir vous chercher. Le chauffeur peut accepter ou refuser.",
+    "pickup_requested": "Prise en charge demandée",
+    "pickup_accepted": "Prise en charge acceptée",
+    "pickup_declined": "Prise en charge refusée",
+    "pickup_answered": "Réponse envoyée au passager",
+    "come_to_station": "Votre place reste réservée, veuillez venir à la station.",
+    "accept": "Accepter",
+    "decline": "Refuser",
+    "map": "Carte",
+    "your_details": "Vos informations",
+    "profile_saved": "Profil enregistré",
+    "change_password": "Changer le mot de passe",
+    "current_password": "Mot de passe actuel",
+    "new_password": "Nouveau mot de passe",
+    "password_note": "Au moins 6 caractères. Vos autres appareils seront déconnectés.",
+    "password_changed": "Mot de passe modifié",
     "errors": {
         "NETWORK": "Impossible de joindre le serveur. Veuillez réessayer.",
         "NO_SEATS": "Plus assez de places. Essayez avec moins de places ou attendez le prochain louage.",
@@ -166,6 +218,75 @@
         "NOT_APPROVED": "Votre compte chauffeur doit d'abord être approuvé.",
         "LINE_NOT_AUTHORISED": "Ce chauffeur n'est pas autorisé sur cette ligne.",
         "NOT_QUEUED": "Ce louage n'est plus dans la file.",
-        "NOT_CANCELLABLE": "Cette réservation ne peut plus être annulée."
+        "NOT_CANCELLABLE": "Cette réservation ne peut plus être annulée.",
+        "STATION_OFFLINE": "La réservation en ligne est fermée dans cette station. Veuillez réserver sur place.",
+        "NO_PICKUP": "Cette station ne propose pas de prise en charge à domicile.",
+        "PICKUP_TOO_FAR": "Vous êtes à plus de 10 km de la station.",
+        "NO_PASSENGER": "Aucun compte passager n'utilise cet e-mail."
+    },
+    "pages": {
+        "about": {
+            "title": "À propos",
+            "sections": [
+                {
+                    "heading": "Ce que nous faisons",
+                    "text": "Louage Digital aide à voyager en louage, les taxis collectifs de Tunisie. Les passagers voient la file avant d'aller à la station et réservent leurs places."
+                },
+                {
+                    "heading": "Pas d'horaires",
+                    "text": "Un louage part quand il est complet. L'application suit cette règle : elle affiche les places restantes plutôt qu'une heure de départ."
+                },
+                {
+                    "heading": "Tarifs",
+                    "text": "Le tarif de chaque ligne est le même pour tous. Les chauffeurs ne peuvent pas le modifier."
+                }
+            ]
+        },
+        "terms": {
+            "title": "Conditions d'utilisation",
+            "sections": [
+                {
+                    "heading": "Votre réservation",
+                    "text": "Une réservation garde vos places dans un louage. Vous payez le chauffeur à la station. Vous pouvez annuler jusqu'au départ du louage."
+                },
+                {
+                    "heading": "Départ",
+                    "text": "Les louages n'ont pas d'heure de départ fixe. Si vous êtes absent quand le vôtre est prêt à partir, le responsable de la station ou le chauffeur peut annuler votre réservation."
+                },
+                {
+                    "heading": "Prise en charge à domicile",
+                    "text": "La prise en charge est une demande. Le chauffeur peut la refuser ; votre place reste alors réservée à la station."
+                },
+                {
+                    "heading": "Chauffeurs",
+                    "text": "Les chauffeurs doivent être approuvés par un responsable de station et ne peuvent servir que leurs lignes autorisées."
+                },
+                {
+                    "heading": "Votre compte",
+                    "text": "Donnez des informations exactes et gardez votre mot de passe pour vous. Les comptes qui abusent du service peuvent être supprimés."
+                }
+            ]
+        },
+        "privacy": {
+            "title": "Politique de confidentialité",
+            "sections": [
+                {
+                    "heading": "Ce que nous conservons",
+                    "text": "Votre nom, nom d'utilisateur, e-mail, numéro de téléphone et réservations. Pour les chauffeurs, aussi le véhicule, l'immatriculation, le numéro de permis et l'expérience. Votre mot de passe est chiffré et personne ne peut le lire."
+                },
+                {
+                    "heading": "Qui les voit",
+                    "text": "Le chauffeur de votre louage et le responsable de la station voient votre nom, votre numéro de téléphone et vos places. Vous voyez le nom et l'immatriculation de votre chauffeur. La file publique n'affiche que le nom des chauffeurs."
+                },
+                {
+                    "heading": "Votre position",
+                    "text": "Nous utilisons votre position uniquement si vous demandez une prise en charge à domicile. Le chauffeur et le responsable de la station la voient jusqu'au départ du louage."
+                },
+                {
+                    "heading": "Cookies",
+                    "text": "Un cookie vous garde connecté. Votre langue et votre thème sont enregistrés sur votre appareil. Nous n'utilisons aucun cookie publicitaire."
+                }
+            ]
+        }
     }
 }

@@ -1,5 +1,8 @@
+import Station from '../models/Station.js';
 import Trip from '../models/Trip.js';
-import { canManageQueue, createTicketCode, fail } from '../utils.js';
+import { canManageQueue, createTicketCode, distanceInKm, fail } from '../utils.js';
+
+const MAX_PICKUP_KM = 10;
 
 const TICKET_DRIVER = 'firstName lastName driverDetails.licensePlate';
 
@@ -11,6 +14,7 @@ const toTicket = (trip, booking) => ({
     // A booking follows its louage: once the louage has left or been cancelled, so has the booking
     status:
         booking.status === 'reserved' && trip.status !== 'queued' ? trip.status : booking.status,
+    pickup: booking.pickup && { address: booking.pickup.address, status: booking.pickup.status },
     createdAt: booking.createdAt,
     departureStation: trip.departureStation,
     arrivalStation: trip.arrivalStation,
@@ -25,7 +29,26 @@ const toTicket = (trip, booking) => ({
 // @access  Passenger
 export const createBooking = async (req, res, next) => {
     try {
-        const { departureStation, arrivalStation, seats } = req.body;
+        const { departureStation, arrivalStation, seats, pickup } = req.body;
+        const station = await Station.findOne({ name: departureStation });
+        if (!station) return fail(res, 404, 'Station not found');
+        if (!station.online) {
+            return fail(
+                res,
+                409,
+                'This station is offline, book at the station',
+                'STATION_OFFLINE'
+            );
+        }
+        if (pickup) {
+            if (!station.location) {
+                return fail(res, 409, 'This station has no home pickup', 'NO_PICKUP');
+            }
+            if (distanceInKm(station.location, pickup) > MAX_PICKUP_KM) {
+                return fail(res, 409, 'Home pickup is limited to 10 km', 'PICKUP_TOO_FAR');
+            }
+        }
+
         const ownBooking = { $elemMatch: { passenger: req.user.id, status: 'reserved' } };
         if (await Trip.exists({ status: 'queued', bookings: ownBooking })) {
             return fail(res, 409, 'You already have an active booking', 'ALREADY_BOOKED');
@@ -43,7 +66,20 @@ export const createBooking = async (req, res, next) => {
             },
             {
                 $inc: { availableSeats: -seats },
-                $push: { bookings: { passenger: req.user.id, seats, code } }
+                $push: {
+                    bookings: {
+                        passenger: req.user.id,
+                        seats,
+                        code,
+                        ...(pickup && {
+                            pickup: {
+                                address: pickup.address,
+                                latitude: pickup.latitude,
+                                longitude: pickup.longitude
+                            }
+                        })
+                    }
+                }
             },
             { sort: { queuedAt: 1, _id: 1 }, returnDocument: 'after' }
         )
@@ -108,12 +144,50 @@ export const cancelBooking = async (req, res, next) => {
                 status: 'queued',
                 bookings: { $elemMatch: { _id: booking._id, status: 'reserved' } }
             },
-            { $set: { 'bookings.$.status': 'cancelled' }, $inc: { availableSeats: booking.seats } }
+            {
+                $set: { 'bookings.$.status': 'cancelled' },
+                $unset: { 'bookings.$.pickup': 1 },
+                $inc: { availableSeats: booking.seats }
+            }
         );
         if (!updated) {
             return fail(res, 409, 'This booking can no longer be cancelled', 'NOT_CANCELLABLE');
         }
         res.json({ success: true, data: null, message: 'Booking cancelled successfully' });
+    } catch (error) {
+        next(error);
+    }
+};
+
+// @desc    Accept or decline a home pickup
+// @route   POST /api/bookings/:id/pickup
+// @access  The driver of the louage, or whoever manages the queue
+export const answerPickup = async (req, res, next) => {
+    try {
+        const trip = await Trip.findOne({ 'bookings._id': req.params.id });
+        if (!trip) return fail(res, 404, 'Booking not found');
+        const allowed =
+            req.user.role === 'driver'
+                ? trip.driver.equals(req.user.id)
+                : await canManageQueue(req.user, trip.departureStation);
+        if (!allowed) return fail(res, 403, 'Not authorized to answer this request');
+
+        const updated = await Trip.findOneAndUpdate(
+            {
+                _id: trip._id,
+                status: 'queued',
+                bookings: {
+                    $elemMatch: {
+                        _id: req.params.id,
+                        status: 'reserved',
+                        pickup: { $exists: true }
+                    }
+                }
+            },
+            { $set: { 'bookings.$.pickup.status': req.body.accept ? 'accepted' : 'declined' } }
+        );
+        if (!updated) return fail(res, 409, 'There is no pickup to answer');
+        res.json({ success: true, data: null, message: 'Pickup answered' });
     } catch (error) {
         next(error);
     }

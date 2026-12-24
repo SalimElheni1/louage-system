@@ -166,6 +166,13 @@ function Header() {
                                             </Link>
                                         </li>
                                     )}
+                                    {user?.role === 'superadmin' && (
+                                        <li>
+                                            <Link className="dropdown-item" to="/network">
+                                                {t('network')}
+                                            </Link>
+                                        </li>
+                                    )}
                                     <li>
                                         <hr className="dropdown-divider" />
                                     </li>

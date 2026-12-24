@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import Spinner from '../components/Spinner';
-import DriverApprovalCard from '../components/trips/DriverApprovalCard';
+import StationSettings from '../components/network/StationSettings';
+import DriverCard from '../components/trips/DriverCard';
 import QueuedTripCard from '../components/trips/QueuedTripCard';
 import useApiData from '../hooks/useApiData';
 import api, { runAction } from '../services/api';
@@ -15,12 +16,13 @@ function StationDashboard() {
     const lines = useApiData('/lines');
     const drivers = useApiData('/users/drivers', REFRESH_MS);
     const queue = useApiData('/trips/station', REFRESH_MS);
+    const stations = useApiData('/stations');
     const [direction, setDirection] = useState('');
     const [driverId, setDriverId] = useState('');
 
-    if (lines.loading || drivers.loading || queue.loading) return <Spinner />;
-    const error = lines.error || drivers.error || queue.error;
-    if (!lines.data || !drivers.data || !queue.data) {
+    if (lines.loading || drivers.loading || queue.loading || stations.loading) return <Spinner />;
+    const error = lines.error || drivers.error || queue.error || stations.error;
+    if (!lines.data || !drivers.data || !queue.data || !stations.data) {
         return <div className="alert alert-danger">{error}</div>;
     }
 
@@ -37,6 +39,13 @@ function StationDashboard() {
     const selected = directions.find(({ key }) => key === direction);
     const busyDrivers = queue.data.map((trip) => trip.driver?._id);
     const pending = drivers.data.filter((d) => d.approvalStatus === 'pending');
+    // Drivers who also serve other stations can only be changed by a superadmin
+    const known = drivers.data.filter(
+        (d) =>
+            d.approvalStatus !== 'pending' &&
+            (d.driverDetails.lines ?? []).every((id) => myLines.some(({ _id }) => _id === id))
+    );
+    const myStation = stations.data.find(({ name }) => name === user.station);
     const available = drivers.data.filter(
         (d) =>
             d.approvalStatus === 'approved' &&
@@ -57,6 +66,16 @@ function StationDashboard() {
         setDriverId('');
         queue.reload();
     };
+
+    const driverCards = (list) => (
+        <div className="row g-3">
+            {list.map((driver) => (
+                <div className="col-lg-6" key={driver._id}>
+                    <DriverCard driver={driver} lines={myLines} onChange={drivers.reload} />
+                </div>
+            ))}
+        </div>
+    );
 
     return (
         <>
@@ -131,17 +150,23 @@ function StationDashboard() {
             {pending.length === 0 && (
                 <p className="text-body-secondary">{t('no_pending_drivers')}</p>
             )}
-            <div className="row g-3">
-                {pending.map((driver) => (
-                    <div className="col-lg-6" key={driver._id}>
-                        <DriverApprovalCard
-                            driver={driver}
-                            lines={myLines}
-                            onChange={drivers.reload}
-                        />
+            {driverCards(pending)}
+
+            {known.length > 0 && (
+                <details className="mt-4">
+                    <summary className="h4">{t('other_drivers', { total: known.length })}</summary>
+                    <div className="mt-3">{driverCards(known)}</div>
+                </details>
+            )}
+
+            {myStation && (
+                <>
+                    <h4 className="mt-5">{t('station_settings')}</h4>
+                    <div style={{ maxWidth: 480 }}>
+                        <StationSettings station={myStation} onChange={stations.reload} />
                     </div>
-                ))}
-            </div>
+                </>
+            )}
         </>
     );
 }

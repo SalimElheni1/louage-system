@@ -26,11 +26,6 @@ function Footer() {
                                 </Link>
                             </li>
                             <li>
-                                <Link to="/contact" className="text-reset text-decoration-none">
-                                    {t('footer_contact')}
-                                </Link>
-                            </li>
-                            <li>
                                 <Link to="/terms" className="text-reset text-decoration-none">
                                     {t('footer_terms')}
                                 </Link>
@@ -41,23 +36,6 @@ function Footer() {
                                 </Link>
                             </li>
                         </ul>
-                    </div>
-                    <div className="col-lg-3 col-md-6">
-                        <h6 className="fw-bold mb-3">{t('footer_follow_us')}</h6>
-                        <div className="d-flex">
-                            <a href="#" className="text-reset me-3" aria-label="Facebook">
-                                <i className="fab fa-facebook-f fa-lg"></i>
-                            </a>
-                            <a href="#" className="text-reset me-3" aria-label="Twitter">
-                                <i className="fab fa-twitter fa-lg"></i>
-                            </a>
-                            <a href="#" className="text-reset me-3" aria-label="Instagram">
-                                <i className="fab fa-instagram fa-lg"></i>
-                            </a>
-                            <a href="#" className="text-reset" aria-label="LinkedIn">
-                                <i className="fab fa-linkedin-in fa-lg"></i>
-                            </a>
-                        </div>
                     </div>
                 </div>
                 <hr className="my-4" />

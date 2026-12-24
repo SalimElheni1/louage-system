@@ -11,7 +11,8 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "test": "node --test",
-    "seed": "node scripts/seed.js"
+    "seed": "node scripts/seed.js",
+    "make-superadmin": "node scripts/make-superadmin.js"
   },
   "keywords": [],
   "author": "",

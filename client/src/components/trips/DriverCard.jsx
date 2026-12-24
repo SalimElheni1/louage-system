@@ -5,11 +5,13 @@ import api, { runAction } from '../../services/api';
 
 const MAX_LINES = 3; // Legal limit per driver
 
-function DriverApprovalCard({ driver, lines, onChange }) {
+// Lets an admin check a driver and set their seats and lines
+function DriverCard({ driver, lines, onChange }) {
     const { t } = useTranslation();
-    const [seats, setSeats] = useState(8);
-    const [selected, setSelected] = useState([]);
     const { licensePlate, licenseNumber, vehicleType } = driver.driverDetails;
+    const [seats, setSeats] = useState(driver.driverDetails.seats ?? 8);
+    const [selected, setSelected] = useState(driver.driverDetails.lines ?? []);
+    const isApproved = driver.approvalStatus === 'approved';
 
     const decide = async (body, message) => {
         await runAction(api.put(`/users/${driver._id}/approval`, body), message);
@@ -22,10 +24,13 @@ function DriverApprovalCard({ driver, lines, onChange }) {
     return (
         <form
             className="card h-100"
-            data-testid="pending-driver"
+            data-testid="driver"
             onSubmit={(event) => {
                 event.preventDefault();
-                decide({ status: 'approved', seats, lines: selected }, t('driver_approved'));
+                decide(
+                    { status: 'approved', seats, lines: selected },
+                    t(isApproved ? 'driver_saved' : 'driver_approved')
+                );
             }}
         >
             <div className="card-body">
@@ -79,18 +84,22 @@ function DriverApprovalCard({ driver, lines, onChange }) {
                         className="btn btn-primary btn-sm"
                         disabled={selected.length === 0}
                     >
-                        {t('approve')}
+                        {t(isApproved ? 'save' : 'approve')}
                     </button>
-                    <ConfirmButton
-                        className="btn btn-outline-danger btn-sm"
-                        onConfirm={() => decide({ status: 'rejected' }, t('driver_was_rejected'))}
-                    >
-                        {t('reject')}
-                    </ConfirmButton>
+                    {driver.approvalStatus !== 'rejected' && (
+                        <ConfirmButton
+                            className="btn btn-outline-danger btn-sm"
+                            onConfirm={() =>
+                                decide({ status: 'rejected' }, t('driver_was_rejected'))
+                            }
+                        >
+                            {t('reject')}
+                        </ConfirmButton>
+                    )}
                 </div>
             </div>
         </form>
     );
 }
 
-export default DriverApprovalCard;
+export default DriverCard;

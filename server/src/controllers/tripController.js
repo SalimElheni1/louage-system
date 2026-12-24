@@ -9,7 +9,7 @@ const withBookings = (query) =>
     query
         .select('+bookings')
         .populate('driver', 'firstName lastName driverDetails.licensePlate')
-        .populate('bookings.passenger', 'firstName lastName');
+        .populate('bookings.passenger', 'firstName lastName phone');
 
 // @desc    Put a louage in the queue of a line
 // @route   POST /api/trips
@@ -101,12 +101,15 @@ export const getMyTrips = async (req, res, next) => {
             .sort({ queuedAt: -1 })
             .limit(50);
         const data = await Promise.all(
-            trips.map(async (trip) => ({
-                ...trip.toObject(),
-                canManage:
-                    trip.status === 'queued' &&
-                    (await canManageQueue(req.user, trip.departureStation))
-            }))
+            trips.map(async (trip) => {
+                const isQueued = trip.status === 'queued';
+                return {
+                    ...trip.toObject(),
+                    // Once the trip is over, the driver no longer needs the passengers' details
+                    bookings: isQueued ? trip.bookings : [],
+                    canManage: isQueued && (await canManageQueue(req.user, trip.departureStation))
+                };
+            })
         );
         res.json({ success: true, data, message: 'Your trips fetched successfully' });
     } catch (error) {
@@ -163,11 +166,14 @@ export const loadManagedTrip = async (req, res, next) => {
     }
 };
 
+// Home addresses are only kept while a driver needs them
+const FORGET_PICKUPS = { $unset: { 'bookings.$[].pickup': 1 } };
+
 const leaveQueue = (changes, message) => async (req, res, next) => {
     try {
         const trip = await Trip.findOneAndUpdate(
             { _id: req.params.id, status: 'queued' },
-            changes(),
+            { $set: changes(), ...FORGET_PICKUPS },
             {
                 returnDocument: 'after'
             }
