@@ -1,6 +1,7 @@
 import React, { useEffect, useContext } from 'react';
 import { useDispatch } from 'react-redux';
 import Header from './components/Header';
+import OfflineBanner from './components/OfflineBanner';
 import Footer from './components/Footer';
 import Home from './pages/Home';
 import Login from './pages/Login';
@@ -29,6 +30,7 @@ function App() {
     return (
         <BrowserRouter>
             <Header />
+            <OfflineBanner />
             <ToastContainer position="top-center" autoClose={2000} theme={theme} />
             <main className="container mt-4">
                 <Routes>

@@ -4,7 +4,8 @@ import toast from '../toast';
 
 const api = axios.create({
     baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
-    withCredentials: true
+    withCredentials: true,
+    timeout: 15000
 });
 
 // Errors users commonly meet have a code and are translated, the others show the server's message

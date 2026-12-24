@@ -5,6 +5,7 @@ import { store } from './store/index.js';
 import App from './App.jsx';
 import { ThemeProvider } from './context/ThemeContext.jsx';
 
+import '@fortawesome/fontawesome-free/css/all.min.css';
 import './assets/theme.css';
 import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 import { stylesReady } from './i18n';

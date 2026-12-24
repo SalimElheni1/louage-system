@@ -14,7 +14,10 @@ const STATUS_COLORS = {
 
 function MyBookings() {
     const { t, i18n } = useTranslation();
-    const { data, error, loading, reload } = useApiData('/bookings/mine', REFRESH_MS);
+    const { data, error, loading, reload } = useApiData('/bookings/mine', {
+        refreshMs: REFRESH_MS,
+        offlineKey: 'tickets'
+    });
 
     const cancel = async (id) => {
         await runAction(api.post(`/bookings/${id}/cancel`), t('booking_cancelled'));

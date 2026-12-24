@@ -11,7 +11,7 @@ function MyTrips() {
     const { t, i18n } = useTranslation();
     const profile = useApiData('/auth/profile');
     const lines = useApiData('/lines');
-    const trips = useApiData('/trips/my-trips', REFRESH_MS);
+    const trips = useApiData('/trips/my-trips', { refreshMs: REFRESH_MS });
     const [direction, setDirection] = useState('');
 
     if (profile.loading || lines.loading || trips.loading) return <Spinner />;

@@ -68,7 +68,7 @@
 
 -   **Louage**: Shared taxi system common in North Africa.
 -   **Station Admin**: User with permissions to manage drivers, bookings, and station status.
--   **Offline-first**: App works without internet and syncs when online.
+-   **Offline-first**: App works without internet and syncs when online. Today the app opens offline and shows saved tickets; booking needs internet.
 
 ---
 

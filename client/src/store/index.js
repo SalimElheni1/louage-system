@@ -1,6 +1,7 @@
 import { configureStore } from '@reduxjs/toolkit';
 import authReducer, { sessionExpired } from '../features/auth/authSlice.js';
 import api from '../services/api';
+import { clearOffline, readOffline, saveOffline } from '../services/offlineStore';
 
 export const store = configureStore({
     reducer: {
@@ -31,3 +32,16 @@ const setupAxiosInterceptor = () => {
 };
 
 setupAxiosInterceptor();
+
+// Remember who is logged in for when there is no internet, and forget them on logout
+let savedAuth;
+store.subscribe(() => {
+    const { auth } = store.getState();
+    if (auth === savedAuth || auth.loading) return;
+    savedAuth = auth;
+    if (!auth.isAuthenticated || readOffline('user')?._id !== auth.user._id) clearOffline();
+    if (auth.isAuthenticated) {
+        const { _id, firstName, username, role, station } = auth.user;
+        saveOffline('user', { _id, firstName, username, role, station });
+    }
+});

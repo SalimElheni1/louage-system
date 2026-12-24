@@ -209,6 +209,7 @@
     "new_password": "Nouveau mot de passe",
     "password_note": "Au moins 6 caractères. Vos autres appareils seront déconnectés.",
     "password_changed": "Mot de passe modifié",
+    "offline": "Vous êtes hors ligne. Vos billets enregistrés restent dans « Mes billets ».",
     "errors": {
         "NETWORK": "Impossible de joindre le serveur. Veuillez réessayer.",
         "NO_SEATS": "Plus assez de places. Essayez avec moins de places ou attendez le prochain louage.",
@@ -284,7 +285,7 @@
                 },
                 {
                     "heading": "Cookies",
-                    "text": "Un cookie vous garde connecté. Votre langue et votre thème sont enregistrés sur votre appareil. Nous n'utilisons aucun cookie publicitaire."
+                    "text": "Un cookie vous garde connecté. Votre langue, votre thème et vos billets sont enregistrés sur votre appareil ; les billets sont effacés à la déconnexion. Nous n'utilisons aucun cookie publicitaire."
                 }
             ]
         }

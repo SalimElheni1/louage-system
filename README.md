@@ -2,7 +2,7 @@
 
 A booking app for Tunisian **louage** shared taxis. Passengers find a line and reserve seats, drivers join the queue of their line, and station admins approve drivers and run the queue. As in real life, a louage has no timetable: it leaves when it is full.
 
-> **Status: work in progress.** Lines, louage queues, seat booking, tickets, driver approval, home pickup and station management work. SMS and offline reservations are not built yet. See [docs/SCOPE.md](docs/SCOPE.md) for the MVP scope.
+> **Status: work in progress.** Lines, louage queues, seat booking, tickets, driver approval, home pickup and station management work. The app can be installed and shows tickets without internet. SMS and offline reservations are not built yet. See [docs/SCOPE.md](docs/SCOPE.md) for the MVP scope.
 
 ## Planned MVP features
 
@@ -16,7 +16,7 @@ A booking app for Tunisian **louage** shared taxis. Passengers find a line and r
 
 | Layer | Technology |
 | --- | --- |
-| Client | React 19, Vite, Redux Toolkit, React Router, React Bootstrap, React Hook Form, i18next, Dexie (IndexedDB), Workbox (PWA) |
+| Client | React 19, Vite, Redux Toolkit, React Router, React Bootstrap, React Hook Form, i18next, vite-plugin-pwa (Workbox) |
 | Server | Node.js, Express 5, MongoDB with Mongoose, JWT in HTTP-only cookies, express-validator |
 | Tooling | ESLint, Prettier, Vitest and Testing Library |
 

@@ -19,7 +19,7 @@ function Trips() {
     const to = search.get('to') ?? '';
 
     const lines = useApiData('/lines');
-    const stations = useApiData('/stations', REFRESH_MS);
+    const stations = useApiData('/stations', { refreshMs: REFRESH_MS });
     const station = stations.data?.find(({ name }) => name === from);
     const line = lines.data?.find(
         ({ stationA, stationB }) =>
@@ -29,7 +29,7 @@ function Trips() {
         departureStation: from,
         arrivalStation: to
     });
-    const queue = useApiData(line ? `/trips?${query}` : null, REFRESH_MS);
+    const queue = useApiData(line ? `/trips?${query}` : null, { refreshMs: REFRESH_MS });
 
     if (lines.loading) return <Spinner />;
     if (lines.error) return <div className="alert alert-danger">{lines.error}</div>;

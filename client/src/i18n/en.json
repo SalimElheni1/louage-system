@@ -209,6 +209,7 @@
     "new_password": "New password",
     "password_note": "At least 6 characters. Your other devices will be logged out.",
     "password_changed": "Password changed",
+    "offline": "You are offline. Your saved tickets are still in “My tickets”.",
     "errors": {
         "NETWORK": "Could not reach the server. Please try again.",
         "NO_SEATS": "Not enough seats left. Try fewer seats or wait for the next louage.",
@@ -284,7 +285,7 @@
                 },
                 {
                     "heading": "Cookies",
-                    "text": "One cookie keeps you logged in. Your language and theme are saved on your device. We use no advertising cookies."
+                    "text": "One cookie keeps you logged in. Your language, theme and tickets are saved on your device; the tickets are erased when you log out. We use no advertising cookies."
                 }
             ]
         }

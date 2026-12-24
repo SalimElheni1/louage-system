@@ -14,8 +14,8 @@ function StationDashboard() {
     const { t } = useTranslation();
     const user = useSelector((state) => state.auth.user);
     const lines = useApiData('/lines');
-    const drivers = useApiData('/users/drivers', REFRESH_MS);
-    const queue = useApiData('/trips/station', REFRESH_MS);
+    const drivers = useApiData('/users/drivers', { refreshMs: REFRESH_MS });
+    const queue = useApiData('/trips/station', { refreshMs: REFRESH_MS });
     const stations = useApiData('/stations');
     const [direction, setDirection] = useState('');
     const [driverId, setDriverId] = useState('');

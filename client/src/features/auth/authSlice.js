@@ -1,5 +1,6 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import api from '../../services/api';
+import { readOffline } from '../../services/offlineStore';
 
 export const login = createAsyncThunk('auth/login', async (credentials, { rejectWithValue }) => {
     try {
@@ -30,6 +31,10 @@ export const loadUser = createAsyncThunk('auth/loadUser', async (_, { rejectWith
         const response = await api.get('/auth/profile');
         return response.data.data;
     } catch (error) {
+        // Without internet, or while the server is down, continue as the last user of this device.
+        // Only a 401 means that the session is over.
+        const savedUser = error.response?.status !== 401 && readOffline('user');
+        if (savedUser) return savedUser;
         const message = error.response?.data?.message || error.message || 'Session expired';
         return rejectWithValue(message);
     }

@@ -12,10 +12,10 @@
     "test": "vitest"
   },
   "dependencies": {
+    "@fortawesome/fontawesome-free": "^6.7.2",
     "@reduxjs/toolkit": "^2.8.2",
     "axios": "^1.10.0",
     "bootstrap": "^5.3.7",
-    "dexie": "^4.0.11",
     "i18next": "^27.2.16",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
@@ -23,8 +23,7 @@
     "react-i18next": "^18.0.4",
     "react-redux": "^9.2.0",
     "react-router-dom": "^7.6.3",
-    "react-toastify": "^11.2.0",
-    "workbox-window": "^7.3.0"
+    "react-toastify": "^11.2.0"
   },
   "devDependencies": {
     "@babel/eslint-parser": "^7.28.0",
@@ -46,6 +45,14 @@
     "jsdom": "^31.3.0",
     "prettier": "^3.6.2",
     "vite": "^7.0.2",
-    "vitest": "^5.1.2"
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2",
+    "workbox-build": "^7.4.1",
+    "workbox-window": "^7.4.1"
+  },
+  "overrides": {
+    "workbox-build": {
+      "glob": "^15.0.10"
+    }
   }
 }
