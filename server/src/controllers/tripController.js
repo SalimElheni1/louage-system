@@ -4,6 +4,10 @@ import { validationResult } from 'express-validator';
 
 const stationsWithoutAdmin = ['Kebili']; // Example, can be expanded later
 
+// Drivers can only manage trips once an admin has approved them
+const isUnapprovedDriver = (user) => user.role === 'driver' && user.approvalStatus !== 'approved';
+const unapprovedDriverResponse = { success: false, data: null, message: 'Your driver account must be approved by an admin first' };
+
 // @desc    Create a new trip
 // @route   POST /api/trips
 // @access  Driver/Admin/Superadmin
@@ -14,7 +18,11 @@ const createTrip = async (req, res, next) => {
   }
   try {
     const { departureStation, arrivalStation, departureTime, availableSeats, price, driver } = req.body;
-    let assignedDriver = driver || req.user.id;
+    let assignedDriver = driver;
+
+    if (isUnapprovedDriver(req.user)) {
+      return res.status(403).json(unapprovedDriverResponse);
+    }
 
     if (req.user.role === 'driver') {
       // Drivers: only from stations without admin
@@ -37,6 +45,13 @@ const createTrip = async (req, res, next) => {
       }
     } else {
       return res.status(403).json({ success: false, data: null, message: 'Not authorized to create trips' });
+    }
+
+    if (req.user.role !== 'driver') {
+      const driverUser = await User.findById(assignedDriver).select('role approvalStatus');
+      if (driverUser?.role !== 'driver' || driverUser.approvalStatus !== 'approved') {
+        return res.status(400).json({ success: false, data: null, message: 'The assigned driver must be an approved driver' });
+      }
     }
 
     const trip = new Trip({
@@ -89,7 +104,7 @@ const getMyTrips = async (req, res, next) => {
 // @access  Public
 const getTripById = async (req, res, next) => {
   try {
-    const trip = await Trip.findById(req.params.id).populate('driver', '-password');
+    const trip = await Trip.findById(req.params.id).populate('driver', 'firstName lastName username');
     if (!trip) {
       return res.status(404).json({ success: false, data: null, message: 'Trip not found' });
     }
@@ -103,7 +118,14 @@ const getTripById = async (req, res, next) => {
 // @route   PUT /api/trips/:id
 // @access  Driver/Admin
 const updateTrip = async (req, res, next) => {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return res.status(400).json({ success: false, message: 'Validation failed', errors: errors.array() });
+  }
   try {
+    if (isUnapprovedDriver(req.user)) {
+      return res.status(403).json(unapprovedDriverResponse);
+    }
     const trip = await Trip.findById(req.params.id);
     if (!trip) {
       return res.status(404).json({ success: false, data: null, message: 'Trip not found' });
@@ -125,6 +147,16 @@ const updateTrip = async (req, res, next) => {
     } else {
       return res.status(403).json({ success: false, data: null, message: 'Not authorized to update this trip' });
     }
+    // A trip cannot be moved to a station the user is not allowed to manage
+    const newStation = req.body.departureStation;
+    if (newStation !== undefined && newStation !== trip.departureStation) {
+      const allowed =
+        req.user.role === 'superadmin' ||
+        (req.user.role === 'driver' && stationsWithoutAdmin.includes(newStation));
+      if (!allowed) {
+        return res.status(403).json({ success: false, data: null, message: 'You cannot move a trip to this station' });
+      }
+    }
     const allowedFields = ['departureStation', 'arrivalStation', 'availableSeats', 'price', 'status'];
     for (const field of allowedFields) {
       if (req.body[field] !== undefined) {
@@ -143,6 +175,9 @@ const updateTrip = async (req, res, next) => {
 // @access  Driver/Admin
 const deleteTrip = async (req, res, next) => {
   try {
+    if (isUnapprovedDriver(req.user)) {
+      return res.status(403).json(unapprovedDriverResponse);
+    }
     const trip = await Trip.findById(req.params.id);
     if (!trip) {
       return res.status(404).json({ success: false, data: null, message: 'Trip not found' });

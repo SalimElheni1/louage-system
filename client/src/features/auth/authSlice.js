@@ -66,6 +66,10 @@ const authSlice = createSlice({
         clearRegistration: (state) => {
             state.registrationSuccess = false;
             state.error = null;
+        },
+        sessionExpired: (state) => {
+            state.user = null;
+            state.isAuthenticated = false;
         }
     },
     extraReducers: (builder) => {
@@ -126,5 +130,5 @@ const authSlice = createSlice({
     }
 });
 
-export const {clearRegistration} = authSlice.actions;
+export const {clearRegistration, sessionExpired} = authSlice.actions;
 export default authSlice.reducer;

@@ -17,6 +17,12 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+// Number of reverse proxies in front of the server. Without it, every client behind
+// the proxy shares one IP address, and therefore one login rate limit.
+if (process.env.TRUST_PROXY) {
+  app.set('trust proxy', Number(process.env.TRUST_PROXY));
+}
+
 app.use(
     cors({
         origin: function (origin, callback) {

@@ -29,6 +29,7 @@ This document describes the REST API endpoints and backend structure for the Dig
 | POST   | /auth/register | Register new user          | Public  |
 | POST   | /auth/login    | Login user                 | Public  |
 | GET    | /auth/profile  | Get logged-in user profile | Private |
+| POST   | /auth/logout   | Logout (clear cookie)      | Public  |
 
 #### Register
 
@@ -42,6 +43,7 @@ This document describes the REST API endpoints and backend structure for the Dig
 -   **POST** `/auth/login`
 -   Body: `{ email, password }`
 -   Returns: user info (no password), sets JWT cookie
+-   Returns `429` after 20 failed attempts from the same IP address within 15 minutes
 
 #### Get Profile
 
@@ -59,7 +61,15 @@ This document describes the REST API endpoints and backend structure for the Dig
 | PUT    | /users/profile  | Update own profile    | Private          |
 | PUT    | /users/password | Change own password   | Private          |
 | DELETE | /users/:id      | Delete user by ID     | Admin/Superadmin |
-| POST   | /users/logout   | Logout (clear cookie) | Private          |
+| PUT    | /users/:id/approval | Approve/reject a driver | Admin/Superadmin |
+
+-   Station admins cannot delete `admin` or `superadmin` accounts; only a superadmin can.
+-   `station` cannot be changed through `/users/profile`.
+
+#### Approve or reject a driver
+
+-   **PUT** `/users/:id/approval`
+-   Body: `{ status }`, either `'approved'` or `'rejected'`
 
 ---
 
@@ -73,6 +83,9 @@ This document describes the REST API endpoints and backend structure for the Dig
 | PUT    | /trips/:id | Update trip     | Driver/Admin/Superadmin |
 | DELETE | /trips/:id | Delete trip     | Driver/Admin/Superadmin |
 
+-   Drivers must be approved before they can create, update or delete trips.
+-   Admins and superadmins must send an approved driver's ID as `driver` when creating a trip.
+
 ---
 
 ### Stations
@@ -84,6 +97,8 @@ This document describes the REST API endpoints and backend structure for the Dig
 | POST   | /stations/    | Create new station | Admin/Superadmin |
 | PUT    | /stations/:id | Update station     | Admin/Superadmin |
 | DELETE | /stations/:id | Delete station     | Admin/Superadmin |
+
+-   Station admins can only update or delete their own station.
 
 ---
 
@@ -107,6 +122,7 @@ This document describes the REST API endpoints and backend structure for the Dig
 -   `role`: 'driver' | 'passenger' | 'admin' | 'superadmin' (required)
     -   **Note:** Only `'passenger'` and `'driver'` can be set from the frontend. `admin` and `superadmin` are assigned by backend/admin only.
 -   `station`: String (required for admin, station name, not a reference)
+-   `approvalStatus`: 'pending' | 'approved' | 'rejected' (drivers only, default: 'pending')
 -   `createdAt`: Date
 
 ### Trip Model

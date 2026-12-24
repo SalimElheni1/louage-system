@@ -34,16 +34,13 @@ const getUserById = async (req, res, next) => {
 const updateProfile = async (req, res, next) => {
   try {
     const allowedFields = ['firstName', 'lastName', 'username', 'email'];
-    if (req.user.role === 'admin' || req.body.role === 'admin') {
-      allowedFields.push('station');
-    }
     const updates = {};
     for (const field of allowedFields) {
       if (req.body[field] !== undefined) {
         updates[field] = req.body[field];
       }
     }
-    const user = await User.findByIdAndUpdate(req.user.id, updates, { new: true, runValidators: true }).select('-password');
+    const user = await User.findByIdAndUpdate(req.user.id, updates, { returnDocument: 'after', runValidators: true }).select('-password');
     if (!user) {
       return res.status(404).json({ success: false, data: null, message: 'User not found' });
     }
@@ -80,11 +77,38 @@ const changePassword = async (req, res, next) => {
 // @access  Admin/SuperAdmin
 const deleteUser = async (req, res, next) => {
   try {
-    const user = await User.findByIdAndDelete(req.params.id);
+    const user = await User.findById(req.params.id);
     if (!user) {
       return res.status(404).json({ success: false, data: null, message: 'User not found' });
     }
+    if (req.user.role !== 'superadmin' && ['admin', 'superadmin'].includes(user.role)) {
+      return res.status(403).json({ success: false, data: null, message: 'Only a superadmin can delete admin accounts' });
+    }
+    await user.deleteOne();
     res.json({ success: true, data: null, message: 'User deleted successfully' });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Approve or reject a driver
+// @route   PUT /api/users/:id/approval
+// @access  Admin/SuperAdmin
+const setDriverApproval = async (req, res, next) => {
+  try {
+    const { status } = req.body || {};
+    if (!['approved', 'rejected'].includes(status)) {
+      return res.status(400).json({ success: false, data: null, message: 'Status must be approved or rejected' });
+    }
+    const driver = await User.findOneAndUpdate(
+      { _id: req.params.id, role: 'driver' },
+      { approvalStatus: status },
+      { returnDocument: 'after' }
+    ).select('-password');
+    if (!driver) {
+      return res.status(404).json({ success: false, data: null, message: 'Driver not found' });
+    }
+    res.json({ success: true, data: driver, message: `Driver ${status}` });
   } catch (error) {
     next(error);
   }
@@ -95,5 +119,6 @@ export {
   getUserById,
   updateProfile,
   changePassword,
-  deleteUser
+  deleteUser,
+  setDriverApproval
 };

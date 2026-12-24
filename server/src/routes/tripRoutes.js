@@ -32,7 +32,16 @@ router.post('/', [
 createTrip
 );
 
-router.put('/:id', auth, updateTrip);
+router.put('/:id', [
+    auth,
+    check('departureStation', 'Departure station cannot be empty').optional().isString().notEmpty(),
+    check('arrivalStation', 'Arrival station cannot be empty').optional().isString().notEmpty(),
+    check('availableSeats', 'Available seats must be a number of 0 or more').optional().isInt({ min: 0 }),
+    check('price', 'Price must be a positive number').optional().isFloat({ gt: 0 }),
+    check('status', 'Invalid trip status').optional().isIn(['active', 'completed', 'cancelled']),
+],
+updateTrip
+);
 router.delete('/:id', auth, deleteTrip);
 
 export default router;

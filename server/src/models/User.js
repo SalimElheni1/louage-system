@@ -44,6 +44,12 @@ const UserSchema = new mongoose.Schema({
         required: function() { return this.role === 'admin'; },
         trim: true
     },
+    // Drivers must be approved by an admin before they can manage trips
+    approvalStatus: {
+        type: String,
+        enum: ['pending', 'approved', 'rejected'],
+        default: function() { return this.role === 'driver' ? 'pending' : undefined; }
+    },
     driverDetails: {
         vehicleType: {
             type: String,
@@ -69,16 +75,11 @@ const UserSchema = new mongoose.Schema({
 });
 
 // Password hashing middleware
-UserSchema.pre('save', async function (next) {
-    if (!this.isModified('password')) return next();
+UserSchema.pre('save', async function () {
+    if (!this.isModified('password')) return;
 
-    try {
-        const salt = await bcrypt.genSalt(10);
-        this.password = await bcrypt.hash(this.password, salt);
-        next();
-    } catch (err) {
-        next(err);
-    }
+    const salt = await bcrypt.genSalt(10);
+    this.password = await bcrypt.hash(this.password, salt);
 });
 
 // Password verification method

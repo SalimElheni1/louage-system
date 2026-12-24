@@ -6,12 +6,7 @@ import { validationResult } from 'express-validator';
 // Helper function to generate JWT token
 const generateToken = (user) => {
   return jwt.sign(
-    {
-      id: user._id,
-      username: user.username,
-      role: user.role,
-      station: user.station || null
-    },
+    { id: user._id },
     process.env.JWT_SECRET,
     { expiresIn: '7d' } // Token expires in 7 days
   );
@@ -88,6 +83,7 @@ const register = async (req, res, next) => {
 
     if (user.role === 'driver') {
       responseData.driverDetails = user.driverDetails;
+      responseData.approvalStatus = user.approvalStatus;
     }
     if (user.role === 'admin' || user.role === 'superadmin') {
       responseData.station = user.station;
@@ -145,6 +141,7 @@ const login = async (req, res, next) => {
 
     if (user.role === 'driver') {
       responseData.driverDetails = user.driverDetails;
+      responseData.approvalStatus = user.approvalStatus;
     }
     if (user.role === 'admin' || user.role === 'superadmin') {
       responseData.station = user.station;
@@ -173,7 +170,7 @@ const getProfile = async (req, res, next) => {
 
 // @desc    Logout user (clear cookie)
 // @route   POST /api/auth/logout
-// @access  Private
+// @access  Public (must also work when the session has expired)
 const logout = (req, res) => {
   res.clearCookie('token');
   res.json({ success: true, data: null, message: 'Logged out successfully' });

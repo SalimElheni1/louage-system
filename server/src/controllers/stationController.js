@@ -1,5 +1,9 @@
 import Station from '../models/Station.js';
 
+// Station admins may only change their own station
+const canManageStation = (user, station) =>
+  user.role === 'superadmin' || (user.role === 'admin' && user.station === station.name);
+
 // @desc    Create a new station
 // @route   POST /api/stations
 // @access  Admin/Superadmin
@@ -23,7 +27,7 @@ const createStation = async (req, res, next) => {
 // @access  Public
 const getAllStations = async (req, res, next) => {
   try {
-    const stations = await Station.find().populate('admin', '-password').populate('destinations', 'name');
+    const stations = await Station.find().populate('admin', 'firstName lastName').populate('destinations', 'name');
     res.json({ success: true, data: stations, message: 'Stations fetched successfully' });
   } catch (error) {
     next(error);
@@ -35,7 +39,7 @@ const getAllStations = async (req, res, next) => {
 // @access  Public
 const getStationById = async (req, res, next) => {
   try {
-    const station = await Station.findById(req.params.id).populate('admin', '-password').populate('destinations', 'name');
+    const station = await Station.findById(req.params.id).populate('admin', 'firstName lastName').populate('destinations', 'name');
     if (!station) {
       return res.status(404).json({ success: false, data: null, message: 'Station not found' });
     }
@@ -55,6 +59,9 @@ const updateStation = async (req, res, next) => {
     if (!station) {
       return res.status(404).json({ success: false, data: null, message: 'Station not found' });
     }
+    if (!canManageStation(req.user, station)) {
+      return res.status(403).json({ success: false, data: null, message: 'Admins can only update their own station' });
+    }
     if (name !== undefined) station.name = name;
     if (admin !== undefined) station.admin = admin;
     if (destinations !== undefined) station.destinations = destinations;
@@ -73,6 +80,9 @@ const deleteStation = async (req, res, next) => {
     const station = await Station.findById(req.params.id);
     if (!station) {
       return res.status(404).json({ success: false, data: null, message: 'Station not found' });
+    }
+    if (!canManageStation(req.user, station)) {
+      return res.status(403).json({ success: false, data: null, message: 'Admins can only delete their own station' });
     }
     await station.deleteOne();
     res.json({ success: true, data: null, message: 'Station deleted successfully' });

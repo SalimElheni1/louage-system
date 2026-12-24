@@ -3,6 +3,7 @@ const router = Router();
 import { check } from 'express-validator';
 import { register, login, getProfile, logout } from '../controllers/authController.js';
 import auth from '../middleware/auth.js';
+import { loginLimiter } from '../middleware/rateLimit.js';
 
 // @route   POST /api/auth/register
 // @desc    Register a new user
@@ -31,6 +32,7 @@ router.post(
 // @access  Public
 router.post(
   '/login',
+  loginLimiter,
   [
     check('email', 'Please include a valid email').isEmail(),
     check('password', 'Password is required').exists()
@@ -45,7 +47,7 @@ router.get('/profile', auth, getProfile);
 
 // @route   POST /api/auth/logout
 // @desc    Logout user
-// @access  Private
-router.post('/logout', auth, logout);
+// @access  Public
+router.post('/logout', logout);
 
 export default router;
