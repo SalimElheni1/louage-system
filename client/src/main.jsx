@@ -5,10 +5,12 @@ import { store } from './store/index.js';
 import App from './App.jsx';
 import { ThemeProvider } from './context/ThemeContext.jsx';
 
-import 'bootstrap/dist/css/bootstrap.min.css';
+import '@fortawesome/fontawesome-free/css/all.min.css';
 import './assets/theme.css';
 import 'bootstrap/dist/js/bootstrap.bundle.min.js';
-import './i18n';
+import { stylesReady } from './i18n';
+
+await stylesReady; // Avoids showing the page without styles
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(

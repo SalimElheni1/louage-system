@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { login, clearRegistration } from '../features/auth/authSlice';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import toast from '../toast';
 
 function Login() {
@@ -16,19 +16,21 @@ function Login() {
     const { t } = useTranslation();
     const auth = useSelector((state) => state.auth);
     const navigate = useNavigate();
+    const location = useLocation();
+    const returnTo = location.state?.from ?? '/'; // The page that sent the user here
 
     useEffect(() => {
         if (auth.isAuthenticated && auth.user) {
             toast.success(`${t('welcome_back')}, ${auth.user.firstName || ''}!`, {
                 autoClose: 2000,
-                onClose: () => navigate('/') // Navigate after toast closes
+                onClose: () => navigate(returnTo) // Navigate after toast closes
             });
         }
         // Cleanup function to clear errors when the component unmounts
         return () => {
             dispatch(clearRegistration());
         };
-    }, [auth.isAuthenticated, auth.user, t, navigate, dispatch]);
+    }, [auth.isAuthenticated, auth.user, t, navigate, returnTo, dispatch]);
 
     const onSubmit = (data) => {
         dispatch(login(data));
@@ -98,7 +100,9 @@ function Login() {
                                     type="password"
                                     className={`form-control ${errors.password ? 'is-invalid' : ''}`}
                                     id="password"
-                                    {...register('password', { required: t('password_required') })}
+                                    {...register('password', {
+                                        required: t('password_required')
+                                    })}
                                     placeholder={t('password_placeholder')}
                                 />
                                 {errors.password && (

@@ -2,31 +2,38 @@
   "name": "server",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "src/index.js",
   "type": "module",
   "scripts": {
     "start": "node src/index.js",
     "dev": "nodemon src/index.js",
-    "lint": "eslint src",
-    "lint:fix": "eslint src --fix",
-    "format": "prettier --write src",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "test": "node --test",
+    "seed": "node scripts/seed.js",
+    "make-superadmin": "node scripts/make-superadmin.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
     "bcryptjs": "^3.0.2",
+    "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "dotenv": "^16.6.1",
     "express": "^5.1.0",
+    "express-rate-limit": "^8.7.6",
     "express-validator": "^7.2.1",
-    "mongoose": "^8.16.1"
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.13.6"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
     "eslint": "^9.30.0",
     "eslint-config-prettier": "^10.1.5",
     "eslint-plugin-prettier": "^5.5.1",
+    "globals": "^16.5.0",
     "nodemon": "^3.1.10",
     "prettier": "^3.6.2"
   }
