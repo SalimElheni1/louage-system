@@ -291,11 +291,11 @@ function Register() {
                             />
                             <label className="form-check-label" htmlFor="terms">
                                 {t('agree_terms')}{' '}
-                                <Link to="#" className="text-primary">
+                                <Link to="/terms" target="_blank" className="text-primary">
                                     {t('terms_of_service')}
                                 </Link>{' '}
                                 {t('and')}{' '}
-                                <Link to="#" className="text-primary">
+                                <Link to="/privacy" target="_blank" className="text-primary">
                                     {t('privacy_policy')}
                                 </Link>
                             </label>

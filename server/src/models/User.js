@@ -22,13 +22,15 @@ const UserSchema = new mongoose.Schema({
         type: String,
         required: true,
         unique: true,
-        match: [/.+\@.+\..+/, 'Please enter a valid email']
+        match: [/.+@.+\..+/, 'Please enter a valid email']
     },
     password: {
         type: String,
         required: true,
         minlength: 6
     },
+    // Sessions started before this moment are no longer valid
+    passwordChangedAt: { type: Date },
     phone: {
         type: String,
         required: true,
@@ -41,26 +43,47 @@ const UserSchema = new mongoose.Schema({
     },
     station: {
         type: String,
-        required: function() { return this.role === 'admin'; },
+        required: function () {
+            return this.role === 'admin';
+        },
         trim: true
+    },
+    // Drivers must be approved by an admin before they can manage trips
+    approvalStatus: {
+        type: String,
+        enum: ['pending', 'approved', 'rejected'],
+        default: function () {
+            return this.role === 'driver' ? 'pending' : undefined;
+        }
     },
     driverDetails: {
         vehicleType: {
             type: String,
-            required: function() { return this.role === 'driver'; }
+            required: function () {
+                return this.role === 'driver';
+            }
         },
         licensePlate: {
             type: String,
-            required: function() { return this.role === 'driver'; }
+            required: function () {
+                return this.role === 'driver';
+            }
         },
         licenseNumber: {
             type: String,
-            required: function() { return this.role === 'driver'; }
+            required: function () {
+                return this.role === 'driver';
+            }
         },
         experience: {
             type: String,
-            required: function() { return this.role === 'driver'; }
-        }
+            required: function () {
+                return this.role === 'driver';
+            }
+        },
+        // Set by the admin who approves the driver, from the vehicle and the operating card
+        seats: { type: Number, min: 1, max: 29 },
+        lines: { type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Line' }], default: undefined }
     },
     createdAt: {
         type: Date,
@@ -69,16 +92,12 @@ const UserSchema = new mongoose.Schema({
 });
 
 // Password hashing middleware
-UserSchema.pre('save', async function (next) {
-    if (!this.isModified('password')) return next();
+UserSchema.pre('save', async function () {
+    if (!this.isModified('password')) return;
 
-    try {
-        const salt = await bcrypt.genSalt(10);
-        this.password = await bcrypt.hash(this.password, salt);
-        next();
-    } catch (err) {
-        next(err);
-    }
+    const salt = await bcrypt.genSalt(10);
+    this.password = await bcrypt.hash(this.password, salt);
+    if (!this.isNew) this.passwordChangedAt = new Date();
 });
 
 // Password verification method

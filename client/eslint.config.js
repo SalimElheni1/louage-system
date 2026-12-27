@@ -10,7 +10,7 @@ import prettierConfig from 'eslint-config-prettier';
 export default [
     // 1. Global ignores
     {
-        ignores: ['dist/'],
+        ignores: ['dist/']
     },
 
     // 2. Base recommended rules and project-specific configurations
@@ -25,29 +25,29 @@ export default [
                 ecmaVersion: 'latest',
                 sourceType: 'module',
                 babelOptions: {
-                    presets: ['@babel/preset-react'],
+                    presets: ['@babel/preset-react']
                 },
                 // This is still needed for eslint-plugin-react to detect JSX
-                ecmaFeatures: {jsx: true},
+                ecmaFeatures: { jsx: true }
             },
             globals: {
                 ...globals.browser,
                 ...globals.mocha, // includes describe, it, before, after, beforeEach, afterEach
                 cy: true,
                 Package: true, // From old config
-                Assets: true, // From old config
-            },
+                Assets: true // From old config
+            }
         },
         settings: {
             react: {
-                version: 'detect', // Automatically detect the React version
-            },
+                version: 'detect' // Automatically detect the React version
+            }
         },
         plugins: {
             react: reactPlugin,
             'react-hooks': reactHooks,
             'react-refresh': reactRefresh,
-            'unused-imports': unusedImports,
+            'unused-imports': unusedImports
         },
         rules: {
             // React-specific rules
@@ -65,11 +65,11 @@ export default [
             'no-var': 'error',
             'no-new-object': 'error',
             'object-shorthand': 'error',
-            'no-alert': 'error',
-        },
+            'no-alert': 'error'
+        }
     },
 
     // 3. Prettier config to disable conflicting rules
     // This must be the LAST item in the array.
-    prettierConfig,
+    prettierConfig
 ];

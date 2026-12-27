@@ -7,7 +7,7 @@ graph TD
 
     F[Backend] --> G[Node.js V22]
     F --> H[Express 5.x]
-    F --> I[Mongoose 8.x]
+    F --> I[Mongoose 9.x]
 
     J[Services] --> K[Socket.IO]
     J --> L[Mapbox GL]
@@ -30,7 +30,7 @@ graph TD
 |          | PWA Setup       | Offline-first, installable web app     |
 | Backend  | Node.js 18      | Fast, scalable JS runtime              |
 |          | Express 5.x     | Minimal, flexible web framework        |
-|          | Mongoose 8.x    | ODM for MongoDB, schema validation     |
+|          | Mongoose 9.x    | ODM for MongoDB, schema validation     |
 | Services | Socket.IO       | Real-time updates (seat map, bookings) |
 |          | Mapbox GL       | Custom, performant maps                |
 |          | Twilio SMS      | SMS fallback for notifications         |
@@ -46,7 +46,7 @@ graph TD
 -   **jsonwebtoken**: JWT authentication
 -   **express-validator**: Input validation
 -   **dotenv**: Environment variable management
--   **Jest**: Unit testing (recommended)
+-   **node:test**: API tests, built into Node.js
 -   **ESLint/Prettier**: Code quality & formatting
 
 ---
@@ -54,7 +54,7 @@ graph TD
 ## Dev & Deployment Notes
 
 -   **Dev**: Use `npm run dev` for hot-reload (see package.json)
--   **Testing**: Run `npm test` for backend tests
+-   **Testing**: Run `npm test` in `server/` for the API tests (needs MongoDB, see the README)
 -   **CI/CD**: GitHub Actions runs tests on PRs, Vercel auto-deploys from `main`
 -   **Env**: Store secrets in `.env` (never commit to git)
 

@@ -1,38 +1,55 @@
 import express from 'express';
+import { body, param } from 'express-validator';
 import {
-  createTrip,
-  getAllTrips,
-  getTripById,
-  updateTrip,
-  deleteTrip,
-  getMyTrips
+    addStationBooking,
+    cancelTrip,
+    departTrip,
+    getMyTrips,
+    getQueue,
+    getStationQueue,
+    getTripById,
+    joinQueue,
+    loadManagedTrip
 } from '../controllers/tripController.js';
 import auth from '../middleware/auth.js';
-import { check } from 'express-validator';
+import { authorizeRoles } from '../middleware/authorize.js';
+import { validate } from '../utils.js';
 
 const router = express.Router();
 
-// Public routes
-router.get('/', getAllTrips);
+const validId = param('id', 'Invalid trip ID').isMongoId();
+const managedTrip = [auth, validId, validate, loadManagedTrip];
 
-// Get trips for the logged-in user (driver)
-// This must come before the /:id route to avoid "my-trips" being treated as an ID
-router.get('/my-trips', auth, getMyTrips);
+router.get('/', getQueue);
 
-router.get('/:id', getTripById);
-// Protected routes
-router.post('/', [
+// These must come before /:id, which would otherwise treat their names as an ID
+router.get('/my-trips', auth, authorizeRoles('driver'), getMyTrips);
+router.get('/station', auth, authorizeRoles('admin', 'superadmin'), getStationQueue);
+
+router.get('/:id', validId, validate, getTripById);
+
+router.post(
+    '/',
     auth,
-    check('departureStation', 'Departure station is required').not().isEmpty(),
-    check('arrivalStation', 'Arrival station is required').not().isEmpty(),
-    check('departureTime', 'A valid departure time is required').isISO8601().toDate(),
-    check('availableSeats', 'Available seats must be a number greater than 0').isInt({ gt: 0 }),
-    check('price', 'Price must be a positive number').isFloat({ gt: 0 }),
-],
-createTrip
+    body('line', 'A valid line is required').isMongoId(),
+    body('departureStation', 'Departure station is required').isString().notEmpty(),
+    body('driver', 'Invalid driver ID').optional().isMongoId(),
+    validate,
+    joinQueue
 );
-
-router.put('/:id', auth, updateTrip);
-router.delete('/:id', auth, deleteTrip);
+router.post('/:id/depart', managedTrip, departTrip);
+router.post('/:id/cancel', managedTrip, cancelTrip);
+router.post(
+    '/:id/bookings',
+    managedTrip,
+    body('seats', 'Seats must be a number of 1 or more').isInt({ min: 1 }).toInt(),
+    body('passengerName', 'Passenger name is too long')
+        .optional()
+        .isString()
+        .trim()
+        .isLength({ max: 80 }),
+    validate,
+    addStationBooking
+);
 
 export default router;
